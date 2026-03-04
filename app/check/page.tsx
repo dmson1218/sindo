@@ -89,7 +89,7 @@ export default function CheckPage() {
                 const isFirst = idx === 0;
                 return [
                     isFirst ? result.fullDate : "",
-                    isFirst ? "나트랑 입국" : "",
+                    isFirst ? "나트랑" : "",
                     isFirst ? result.flightNum : "",
                     isFirst ? result.arrivalTime : "",
                     isFirst ? result.bookerName : "",
@@ -431,7 +431,7 @@ export default function CheckPage() {
                                             onClick={copyForSheet}
                                             className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${productMode === "ENTRY" ? "bg-blue-500 hover:bg-blue-600 shadow-blue-100" : "bg-purple-500 hover:bg-purple-600 shadow-purple-100"}`}
                                         >
-                                            구글 시트 ({productMode}) 입력
+                                            구글 시트 입력
                                         </button>
                                     </div>
                                 </div>
