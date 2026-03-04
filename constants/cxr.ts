@@ -41,7 +41,7 @@ export const CXR: FlightSchedule[] = [
         origin: "인천",
         days: [1, 2, 4, 5, 6], // 월, 화, 목, 금, 토
     },
-    { flightNum: "7C2303", arrivalTime: "23:35", origin: "인천" },
+    { flightNum: "7C2303", arrivalTime: "01:10", origin: "인천" },
     { flightNum: "KE8465", arrivalTime: "23:40", origin: "인천" },
     { flightNum: "TW033", arrivalTime: "23:55", origin: "인천" },
     { flightNum: "7C2327", arrivalTime: "23:59", origin: "인천" },
