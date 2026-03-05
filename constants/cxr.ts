@@ -1,48 +1,88 @@
-export interface FlightSchedule {
-    flightNum: string;
-    arrivalTime: string;
-    origin: string;
-    startDate?: string;
-    endDate?: string;
-    days?: number[]; // 0: 일요일, 1: 월요일, ..., 6: 토요일
-}
+import { CheckResult, Region, Section } from "@/types/check";
 
-export const CXR: FlightSchedule[] = [
-    { flightNum: "TW045", arrivalTime: "00:05", origin: "청주" },
-    { flightNum: "TW041", arrivalTime: "00:40", origin: "부산" },
-    { flightNum: "ZE561", arrivalTime: "00:55", origin: "인천" },
-    { flightNum: "LJ089", arrivalTime: "01:00", origin: "인천" },
-    { flightNum: "VJ839", arrivalTime: "05:00", origin: "인천" },
-    { flightNum: "VN441", arrivalTime: "09:20", origin: "인천" },
-    { flightNum: "VJ837", arrivalTime: "09:30", origin: "인천" },
-    { flightNum: "VJ835", arrivalTime: "09:55", origin: "인천" },
-    { flightNum: "VJ991", arrivalTime: "10:35", origin: "부산" },
-    { flightNum: "VN435", arrivalTime: "10:55", origin: "부산" },
-    { flightNum: "VJ871", arrivalTime: "11:00", origin: "대구" },
-    { flightNum: "VJ919", arrivalTime: "14:00", origin: "부산" },
-    { flightNum: "KE467", arrivalTime: "21:35", origin: "인천", endDate: "2026-03-28" },
-    { flightNum: "KE467", arrivalTime: "23:05", origin: "인천", startDate: "2026-03-29" },
-    { flightNum: "WE205", arrivalTime: "22:00", origin: "인천" },
-    { flightNum: "BX787", arrivalTime: "22:20", origin: "청주" },
-    { flightNum: "RF557", arrivalTime: "22:30", origin: "부산" },
-    { flightNum: "BX781", arrivalTime: "22:40", origin: "대구" },
-    { flightNum: "TW037", arrivalTime: "22:55", origin: "인천" },
-    { flightNum: "ZE563", arrivalTime: "23:10", origin: "인천" },
-    { flightNum: "LJ087", arrivalTime: "23:20", origin: "인천" },
-    {
-        flightNum: "RS527",
-        arrivalTime: "23:50",
-        origin: "인천",
-        days: [0, 3], // 일요일, 수요일
-    },
-    {
-        flightNum: "RS527",
-        arrivalTime: "23:30",
-        origin: "인천",
-        days: [1, 2, 4, 5, 6], // 월, 화, 목, 금, 토
-    },
-    { flightNum: "7C2303", arrivalTime: "01:10", origin: "인천" },
-    { flightNum: "KE8465", arrivalTime: "23:40", origin: "인천" },
-    { flightNum: "TW033", arrivalTime: "23:55", origin: "인천" },
-    { flightNum: "7C2327", arrivalTime: "23:59", origin: "인천" },
-];
+export const getStepCXR = (
+    mode: "입국" | "출국",
+    region: Region,
+    result: CheckResult,
+    isVip: boolean,
+): Section[] => {
+    if (mode === "입국") {
+        return [
+            {
+                title: "인사말",
+                content: `안녕하세요, 신도트립 입니다.\n"${region} 입국 패스트트랙" 확정 안내 드립니다.`,
+                type: "text",
+            },
+            {
+                title: "확정 정보",
+                content: `[${region} 입국 패스트트랙 확정 안내]\n베트남 도착일 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n이용인원 : ${result.passengerDisplay}`,
+                type: "text",
+            },
+            { title: "사진 1 & 2", content: "/cxr/cxr_a_1.png", type: "image" },
+            { title: "사진 1 & 2", content: "/cxr/cxr_a_2.png", type: "image" },
+            {
+                title: "이용 방법",
+                content: `[이용방법]\n입국심사장 들어가는 입구에 (신도트립) 미팅보드 든 직원이 대기하고 있습니다. 직원에게 고객님 성함 말씀하시면 탑승권으로 정보 확인 후 [지정된 패스트트랙 라인]으로 안내 도와드립니다.\n\n★현지 스텝이 확인용 사진 요구시 여권이 아닌 티켓(탑승권)으로 제시 부탁드립니다.`,
+                type: "text",
+            },
+            {
+                title: "추천 상품",
+                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9097822099\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*주간 깜란/공항인근 기준\n승용(1-2인탑승) : 13,000원\nSUV(3-4인탑승) : 18,000원\n승합(5-10인탑승) : 30,500원\n\n나트랑 주간이용 (07:00~19:59)\n※ 야간 이용 (20:00~06:59) 시 +5,000원 추가\n\n■ ${region} 추천 상품\n1. ${region}출발 달랏투어 한국어가이드 성인 45,500원~\n2. ${region}출발 무이네 일출/일몰 투어 48,500원~\n\nhttps://m.site.naver.com/1uH0T\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                type: "text",
+            },
+            { title: "사진 3", content: "/cxr/cxr_a_3.png", type: "image" },
+            {
+                title: "접수 안내",
+                content: `예약 건은 정상 접수 되었습니다.\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다😊`,
+                type: "text",
+            },
+            {
+                title: "구매 확정",
+                content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
+                type: "text",
+            },
+        ];
+    }
+
+    // 출국 모드
+    return [
+        {
+            title: "인사말",
+            content: `안녕하세요, 신도트립 입니다.\n"${region} 깜란 공항 출국 패스트트랙" 확정 안내 드립니다.`,
+            type: "text",
+        },
+        {
+            title: "확정 정보",
+            content: `[${region} 깜란 공항 출국 패스트트랙 확정 안내]\n\n★ 미팅시간\n■출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : ${region} 깜란공항 2층 출국장 B카운터(B1) 맞은편 부스\n■이용인원 : ${result.passengerDisplay}`,
+            type: "text",
+        },
+        { title: "사진 1", content: "/cxr/cxr_d_1.png", type: "image" },
+        { title: "사진 2 & 3", content: "/cxr/cxr_d_2.png", type: "image" },
+        { title: "사진 2 & 3", content: "/cxr/cxr_d_3.png", type: "image" },
+        {
+            title: "이용 방법",
+            content: `[이용방법]\n* 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n* 미팅 후 직원이 에스코트하여 빠른출국 서비스 진행이 됩니다.`,
+            type: "text",
+        },
+        {
+            title: "추가 안내",
+            content: `[출국 패스트트랙 추가 안내]\n◇ 안내된 미팅 시간 10분 전부터 대기하며, 수속 시간을 고려해 미팅 시간 이후 10분까지 기다립니다.\n◇ 현지 공항의 혼잡도에 따라 서비스 만족도에 차이가 있을 수 있는 점 양해 부탁드립니다.`,
+            type: "text",
+        },
+        {
+            title: "지연/변동 안내",
+            content: `[항공편 지연/변동 안내]\n◆ 항공편 지연 또는 미팅 시간보다 일찍 도착하시거나 늦어지실 경우, 사전에 연락 주시면 가능한 범위 내에서 최대한 서비스 시간을 조정하여 도움드리고 있습니다.`,
+            type: "text",
+        },
+        {
+            title: "접수 안내",
+            content: `문의사항 있으시면 언제든지 연락 바랍니다. 또한 현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            type: "text",
+        },
+        {
+            title: "구매 확정",
+            content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
+            type: "text",
+        },
+    ];
+};
