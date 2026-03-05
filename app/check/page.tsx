@@ -266,14 +266,6 @@ export default function CheckPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100 h-fit">
-                        <div className="mb-4 flex items-center gap-2">
-                            <span
-                                className={`w-2 h-2 rounded-full ${productMode === "입국" ? "bg-blue-500" : "bg-purple-500"}`}
-                            ></span>
-                            <span className="font-bold text-xs text-gray-500 uppercase tracking-wider">
-                                {region} {productMode}
-                            </span>
-                        </div>
                         <textarea
                             className="w-full h-64 lg:h-[450px] p-5 bg-gray-50 border-none rounded-2xl text-[14px] leading-relaxed focus:ring-2 focus:ring-blue-500 transition-all resize-none mb-4"
                             placeholder="고객 메시지를 붙여넣으세요."
@@ -291,15 +283,15 @@ export default function CheckPage() {
 
                     <div className="lg:col-span-8">
                         {loading ? (
-                            <div className="space-y-6 animate-pulse">
-                                <div className="h-64 bg-gray-200 rounded-3xl" />
+                            <div className="h-[586px] space-y-6 animate-pulse">
+                                <div className="h-80 bg-gray-200 rounded-3xl" />
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="h-48 bg-gray-200 rounded-3xl" />
-                                    <div className="h-48 bg-gray-200 rounded-3xl" />
+                                    <div className="h-61 bg-gray-200 rounded-3xl" />
+                                    <div className="h-61 bg-gray-200 rounded-3xl" />
                                 </div>
                             </div>
                         ) : !result ? (
-                            <div className="h-[530px] bg-white rounded-3xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400">
+                            <div className="h-[586px] bg-white rounded-3xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400">
                                 <p className="text-lg font-medium tracking-tight">
                                     {region} {productMode} 분석 대기 중
                                 </p>
