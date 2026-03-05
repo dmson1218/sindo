@@ -23,9 +23,9 @@ export async function POST(req: Request) {
                 - 위 단계 후, 숫자가 1~2자리라면 앞에 '0'을 하나만 붙여서 '3자리'로 만듭니다. (예: TW38 -> TW038, KE1 -> KE001)
                 - 결과적으로 숫자는 반드시 3자리 또는 4자리가 되어야 합니다.
         2. passengers: 
-           - name: 영문 대문자 (성/이름 구분 없이 전체)
-           - kor: 한글 이름 (성함)
-           - birth: 숫자만 추출 (YYMMDD 또는 YYYYMMDD)
+            - name: 영문 대문자 (성/이름 구분 없이 전체)
+            - kor: 한글 이름 (성함)
+            - birth: 숫자만 추출 (YYMMDD 또는 YYYYMMDD)
         3. arrivalTime: 24시간 형식 (HH:mm)
         4. fullDate: 연도 미기재 시 오늘 기준 가장 가까운 미래로 추론 (YYYY-MM-DD)`,
         generationConfig: {

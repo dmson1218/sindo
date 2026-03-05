@@ -5,14 +5,18 @@ import { CheckResult, ParsedData } from "@/types/check";
 import Image from "next/image";
 import { useState } from "react";
 
-type ProductMode = "ENTRY" | "EXIT";
+type ProductMode = "입국" | "출국";
+type Region = "나트랑" | "다낭" | "호치민" | "하노이" | "푸꾸옥";
 
 export default function CheckPage() {
+    const [region, setRegion] = useState<Region>("나트랑");
     const [rawInput, setRawInput] = useState("");
     const [result, setResult] = useState<CheckResult | null>(null);
     const [loading, setLoading] = useState(false);
     const [step, setStep] = useState(0);
-    const [productMode, setProductMode] = useState<ProductMode>("ENTRY");
+    const [productMode, setProductMode] = useState<ProductMode>("입국");
+
+    const regions: Region[] = ["나트랑", "다낭", "호치민", "하노이", "푸꾸옥"];
 
     const checkFlightValidity = (flightNum: string, arrivalTime: string, fullDate: string) => {
         const targetDate = new Date(fullDate);
@@ -84,12 +88,12 @@ export default function CheckPage() {
         if (!result) return;
 
         let rows;
-        if (productMode === "ENTRY") {
+        if (productMode === "입국") {
             rows = result.passengers.map((p, idx) => {
                 const isFirst = idx === 0;
                 return [
                     isFirst ? result.fullDate : "",
-                    isFirst ? "나트랑" : "",
+                    isFirst ? region : "",
                     isFirst ? result.flightNum : "",
                     isFirst ? result.arrivalTime : "",
                     isFirst ? result.bookerName : "",
@@ -111,14 +115,14 @@ export default function CheckPage() {
 
         const success = await copyToClipboard(rows.join("\n"));
         if (success) {
-            alert(`${productMode === "ENTRY" ? "입국" : "출국"} 시트 양식으로 복사되었습니다.`);
+            alert(`${productMode} 시트 양식으로 복사되었습니다.`);
         } else {
             alert("복사 실패");
         }
     };
 
     const sections = result
-        ? productMode === "ENTRY"
+        ? productMode === "입국"
             ? [
                   {
                       title: "인사말",
@@ -213,30 +217,47 @@ export default function CheckPage() {
     return (
         <div className="min-h-screen bg-gray-50 py-10 px-6 font-sans text-slate-900">
             <div className="max-w-7xl mx-auto space-y-8">
-                <header className="flex justify-between items-center border-b border-gray-200 pb-6">
+                <header className="flex flex-col lg:flex-row justify-between items-center border-b border-gray-200 pb-6 gap-4">
                     <h1
-                        className={`text-2xl lg:text-3xl font-black tracking-tight transition-colors duration-300 ${productMode === "ENTRY" ? "text-blue-600" : "text-purple-600"}`}
+                        className={`text-3xl font-black tracking-tight transition-colors duration-300 ${productMode === "입국" ? "text-blue-600" : "text-purple-600"}`}
                     >
                         SINDO SMART CHECK
                     </h1>
                     <div className="flex bg-gray-200 p-1 rounded-xl">
+                        {regions.map((r) => (
+                            <button
+                                key={r}
+                                onClick={() => {
+                                    setRegion(r);
+                                }}
+                                className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
+                                    region === r
+                                        ? productMode === "입국"
+                                            ? "bg-blue-600 text-white shadow-md"
+                                            : "bg-purple-600 text-white shadow-md"
+                                        : "text-gray-500 hover:text-gray-700"
+                                }`}
+                            >
+                                {r}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex bg-gray-200 p-1 rounded-xl">
                         <button
                             onClick={() => {
-                                setProductMode("ENTRY");
-                                setResult(null);
+                                setProductMode("입국");
                                 setStep(0);
                             }}
-                            className={`px-6 py-2 rounded-lg font-bold transition-all ${productMode === "ENTRY" ? "bg-blue-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
+                            className={`px-4 py-1.5 rounded-xl font-bold transition-all ${productMode === "입국" ? "bg-blue-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
                         >
                             입국
                         </button>
                         <button
                             onClick={() => {
-                                setProductMode("EXIT");
-                                setResult(null);
+                                setProductMode("출국");
                                 setStep(0);
                             }}
-                            className={`px-6 py-2 rounded-lg font-bold transition-all ${productMode === "EXIT" ? "bg-purple-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
+                            className={`px-4 py-1.5 rounded-xl font-bold transition-all ${productMode === "출국" ? "bg-purple-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
                         >
                             출국
                         </button>
@@ -247,22 +268,22 @@ export default function CheckPage() {
                     <div className="lg:col-span-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100 h-fit">
                         <div className="mb-4 flex items-center gap-2">
                             <span
-                                className={`w-2 h-2 rounded-full ${productMode === "ENTRY" ? "bg-blue-500" : "bg-purple-500"}`}
+                                className={`w-2 h-2 rounded-full ${productMode === "입국" ? "bg-blue-500" : "bg-purple-500"}`}
                             ></span>
                             <span className="font-bold text-xs text-gray-500 uppercase tracking-wider">
-                                {productMode} Mode
+                                {region} {productMode}
                             </span>
                         </div>
                         <textarea
                             className="w-full h-64 lg:h-[450px] p-5 bg-gray-50 border-none rounded-2xl text-[14px] leading-relaxed focus:ring-2 focus:ring-blue-500 transition-all resize-none mb-4"
-                            placeholder={`${productMode === "ENTRY" ? "입국" : "출국"} 고객 메시지를 붙여넣으세요.`}
+                            placeholder="고객 메시지를 붙여넣으세요."
                             value={rawInput}
                             onChange={(e) => setRawInput(e.target.value)}
                         />
                         <button
                             onClick={handleAnalyze}
                             disabled={loading}
-                            className={`w-full h-16 text-white rounded-2xl font-bold text-lg transition-all shadow-lg ${productMode === "ENTRY" ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100" : "bg-purple-600 hover:bg-purple-700 shadow-purple-100"}`}
+                            className={`w-full h-16 text-white rounded-2xl font-bold text-lg transition-all shadow-lg ${productMode === "입국" ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100" : "bg-purple-600 hover:bg-purple-700 shadow-purple-100"}`}
                         >
                             {loading ? "데이터 분석 중..." : "입력하기"}
                         </button>
@@ -280,7 +301,7 @@ export default function CheckPage() {
                         ) : !result ? (
                             <div className="h-[530px] bg-white rounded-3xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400">
                                 <p className="text-lg font-medium tracking-tight">
-                                    {productMode === "ENTRY" ? "입국" : "출국"} 분석 대기 중
+                                    {region} {productMode} 분석 대기 중
                                 </p>
                                 <p className="text-sm text-gray-300">
                                     왼쪽창에 메시지를 입력해주세요.
@@ -289,24 +310,19 @@ export default function CheckPage() {
                         ) : (
                             <div className="space-y-6 animate-in fade-in duration-500">
                                 <div
-                                    className={`p-8 rounded-3xl text-white shadow-xl ${productMode === "ENTRY" ? "bg-blue-600 shadow-blue-100" : "bg-purple-600 shadow-purple-100"}`}
+                                    className={`p-8 rounded-3xl text-white shadow-xl ${productMode === "입국" ? "bg-blue-600 shadow-blue-100" : "bg-purple-600 shadow-purple-100"}`}
                                 >
                                     <div className="flex justify-between items-center mb-6">
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black tracking-widest opacity-70 uppercase">
-                                                {productMode} Confirmation
-                                            </span>
                                             <p className="text-xl font-bold">
-                                                [나트랑 {productMode === "ENTRY" ? "입국" : "출국"}{" "}
-                                                패스트트랙 확정 안내]
+                                                [{region} {productMode} 패스트트랙 확정 안내]
                                             </p>
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-white/10 p-6 rounded-2xl border border-white/10 mb-4">
                                         <div className="md:col-span-3">
                                             <p className="text-xs opacity-70 mb-1">
-                                                베트남{" "}
-                                                {productMode === "ENTRY" ? "도착일" : "출국일"}
+                                                {productMode === "입국" ? "도착일" : "출국일"}
                                             </p>
                                             <p className="text-2xl font-black">
                                                 {result.arrivalDate}
@@ -417,7 +433,7 @@ export default function CheckPage() {
                                     <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm space-y-4">
                                         <h3 className="font-black text-gray-900 flex items-center gap-2 mb-2 uppercase text-xs tracking-widest">
                                             <span
-                                                className={`w-1.5 h-4 rounded-full ${productMode === "ENTRY" ? "bg-blue-500" : "bg-purple-500"}`}
+                                                className={`w-1.5 h-4 rounded-full ${productMode === "입국" ? "bg-blue-500" : "bg-purple-500"}`}
                                             ></span>{" "}
                                             Relay Action
                                         </h3>
@@ -426,17 +442,17 @@ export default function CheckPage() {
                                                 <div key={idx} className="relative">
                                                     <button
                                                         onClick={() => handleAction(idx)}
-                                                        className={`w-full p-4 rounded-2xl border-2 transition-all flex justify-between items-center ${step === idx ? (productMode === "ENTRY" ? "border-blue-500 bg-blue-50 ring-4 ring-blue-50" : "border-purple-500 bg-purple-50 ring-4 ring-purple-50") : "border-gray-50 bg-white"}`}
+                                                        className={`w-full p-4 rounded-2xl border-2 transition-all flex justify-between items-center ${step === idx ? (productMode === "입국" ? "border-blue-500 bg-blue-50 ring-4 ring-blue-50" : "border-purple-500 bg-purple-50 ring-4 ring-purple-50") : "border-gray-50 bg-white"}`}
                                                     >
                                                         <div className="flex items-center gap-4">
                                                             <div className="text-left">
                                                                 <p
-                                                                    className={`text-[10px] font-black ${step === idx ? (productMode === "ENTRY" ? "text-blue-600" : "text-purple-600") : "text-gray-300 uppercase"}`}
+                                                                    className={`text-[10px] font-black ${step === idx ? (productMode === "입국" ? "text-blue-600" : "text-purple-600") : "text-gray-300 uppercase"}`}
                                                                 >
                                                                     STEP 0{idx + 1}
                                                                 </p>
                                                                 <p
-                                                                    className={`font-bold ${step === idx ? (productMode === "ENTRY" ? "text-blue-900" : "text-purple-900") : "text-gray-600"}`}
+                                                                    className={`font-bold ${step === idx ? (productMode === "입국" ? "text-blue-900" : "text-purple-900") : "text-gray-600"}`}
                                                                 >
                                                                     {section.title}
                                                                 </p>
@@ -462,7 +478,7 @@ export default function CheckPage() {
                                         </div>
                                         <button
                                             onClick={copyForSheet}
-                                            className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${productMode === "ENTRY" ? "bg-blue-500 hover:bg-blue-600 shadow-blue-100" : "bg-purple-500 hover:bg-purple-600 shadow-purple-100"}`}
+                                            className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${productMode === "입국" ? "bg-blue-500 hover:bg-blue-600 shadow-blue-100" : "bg-purple-500 hover:bg-purple-600 shadow-purple-100"}`}
                                         >
                                             구글 시트 입력
                                         </button>
