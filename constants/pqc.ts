@@ -4,7 +4,6 @@ export const getStepPQC = (
     mode: "입국" | "출국",
     region: Region,
     result: CheckResult,
-    // isVip: boolean,
 ): Section[] => {
     if (mode === "입국") {
         return [
