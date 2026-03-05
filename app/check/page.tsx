@@ -223,7 +223,7 @@ export default function CheckPage() {
                     >
                         SINDO SMART CHECK
                     </h1>
-                    <div className="flex bg-gray-200 p-1 rounded-xl">
+                    <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
                         {regions.map((r) => (
                             <button
                                 key={r}
@@ -242,7 +242,7 @@ export default function CheckPage() {
                             </button>
                         ))}
                     </div>
-                    <div className="flex bg-gray-200 p-1 rounded-xl">
+                    <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
                         <button
                             onClick={() => {
                                 setProductMode("입국");
