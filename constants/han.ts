@@ -1,7 +1,7 @@
-import { CheckResult, Region, Section } from "@/types/check";
+import { CheckResult, ProductMode, Region, Section } from "@/types/check";
 
 export const getStepHAN = (
-    mode: "입국" | "출국",
+    mode: ProductMode,
     region: Region,
     result: CheckResult,
     isVip: boolean,

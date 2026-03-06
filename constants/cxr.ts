@@ -1,10 +1,6 @@
-import { CheckResult, Region, Section } from "@/types/check";
+import { CheckResult, ProductMode, Region, Section } from "@/types/check";
 
-export const getStepCXR = (
-    mode: "입국" | "출국",
-    region: Region,
-    result: CheckResult,
-): Section[] => {
+export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResult): Section[] => {
     if (mode === "입국") {
         return [
             {

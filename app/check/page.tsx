@@ -9,7 +9,7 @@ import { useCheck } from "@/hooks/useCheck";
 import { ProductMode, Region, Section } from "@/types/check";
 import { copyToClipboard } from "@/utils/clipboard";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function CheckPage() {
     const [region, setRegion] = useState<Region>("나트랑");
@@ -17,8 +17,31 @@ export default function CheckPage() {
     const [isVip, setIsVip] = useState(false);
     const [rawInput, setRawInput] = useState("");
     const [step, setStep] = useState(0);
+    const [showTopButton, setShowTopButton] = useState(false);
 
     const { result, loading, analyze } = useCheck();
+
+    useEffect(() => {
+        const handleShowButton = () => {
+            if (window.scrollY > 300) {
+                setShowTopButton(true);
+            } else {
+                setShowTopButton(false);
+            }
+        };
+
+        window.addEventListener("scroll", handleShowButton);
+        return () => {
+            window.removeEventListener("scroll", handleShowButton);
+        };
+    }, []);
+
+    const scrollToTop = () => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    };
 
     const regions: Region[] = ["나트랑", "다낭", "호치민", "하노이", "푸꾸옥"];
 
@@ -55,7 +78,7 @@ export default function CheckPage() {
                 const isFirst = idx === 0;
                 return [
                     isFirst ? result.fullDate : "",
-                    isFirst ? region : "",
+                    isFirst ? (isVip ? region + " VIP 1번" : region) : "",
                     isFirst ? result.flightNum : "",
                     isFirst ? result.arrivalTime : "",
                     isFirst ? result.bookerName : "",
@@ -97,12 +120,33 @@ export default function CheckPage() {
         }
     };
 
+    const getThemeColor = () => {
+        switch (productMode) {
+            case "입국":
+                return "blue";
+            case "출국":
+                return "purple";
+            default:
+                return "blue";
+        }
+    };
+
+    const theme = getThemeColor();
+
     return (
         <div className="min-h-screen bg-gray-50 py-10 px-6 font-sans text-slate-900">
             <div className="max-w-7xl mx-auto space-y-8">
                 <header className="flex flex-col lg:flex-row justify-between items-center border-b border-gray-200 pb-6 gap-4">
                     <h1
-                        className={`text-3xl font-black tracking-tight transition-colors duration-300 ${productMode === "입국" ? "text-blue-600" : "text-purple-600"}`}
+                        className={`text-3xl font-black tracking-tight transition-colors duration-300 ${
+                            theme === "blue"
+                                ? "text-blue-600"
+                                : theme === "purple"
+                                  ? "text-purple-600"
+                                  : theme === "emerald"
+                                    ? "text-emerald-600"
+                                    : "text-amber-600"
+                        }`}
                     >
                         SINDO SMART CHECK
                     </h1>
@@ -117,9 +161,13 @@ export default function CheckPage() {
                                     }}
                                     className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
                                         region === r
-                                            ? productMode === "입국"
+                                            ? theme === "blue"
                                                 ? "bg-blue-600 text-white shadow-md"
-                                                : "bg-purple-600 text-white shadow-md"
+                                                : theme === "purple"
+                                                  ? "bg-purple-600 text-white shadow-md"
+                                                  : theme === "emerald"
+                                                    ? "bg-emerald-600 text-white shadow-md"
+                                                    : "bg-amber-600 text-white shadow-md"
                                             : "text-gray-500 hover:text-gray-700"
                                     }`}
                                 >
@@ -154,7 +202,15 @@ export default function CheckPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100 h-fit">
                         <textarea
-                            className="w-full h-64 lg:h-[450px] p-5 bg-gray-50 border-none rounded-2xl text-[14px] leading-relaxed focus:ring-2 focus:ring-blue-500 transition-all resize-none mb-4"
+                            className={`w-full h-64 lg:h-[450px] p-5 bg-gray-50 border-none rounded-2xl text-[14px] leading-relaxed focus:ring-2 transition-all resize-none mb-4 ${
+                                theme === "blue"
+                                    ? "focus:ring-blue-500"
+                                    : theme === "purple"
+                                      ? "focus:ring-purple-500"
+                                      : theme === "emerald"
+                                        ? "focus:ring-emerald-500"
+                                        : "focus:ring-amber-500"
+                            }`}
                             placeholder="고객 메시지를 붙여넣으세요."
                             value={rawInput}
                             onChange={(e) => setRawInput(e.target.value)}
@@ -162,7 +218,15 @@ export default function CheckPage() {
                         <button
                             onClick={handleAnalyze}
                             disabled={loading}
-                            className={`w-full h-16 text-white rounded-2xl font-bold text-lg transition-all shadow-lg ${productMode === "입국" ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100" : "bg-purple-600 hover:bg-purple-700 shadow-purple-100"}`}
+                            className={`w-full h-16 text-white rounded-2xl font-bold text-lg transition-all shadow-lg ${
+                                theme === "blue"
+                                    ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100"
+                                    : theme === "purple"
+                                      ? "bg-purple-600 hover:bg-purple-700 shadow-purple-100"
+                                      : theme === "emerald"
+                                        ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-100"
+                                        : "bg-amber-600 hover:bg-amber-700 shadow-amber-100"
+                            }`}
                         >
                             {loading ? "데이터 분석 중..." : "입력하기"}
                         </button>
@@ -189,11 +253,22 @@ export default function CheckPage() {
                         ) : (
                             <div className="space-y-6 animate-in fade-in duration-500">
                                 <div
-                                    className={`p-8 rounded-3xl text-white shadow-xl ${productMode === "입국" ? "bg-blue-600 shadow-blue-100" : "bg-purple-600 shadow-purple-100"}`}
+                                    className={`p-8 rounded-3xl text-white shadow-xl ${
+                                        theme === "blue"
+                                            ? "bg-blue-600 shadow-blue-100"
+                                            : theme === "purple"
+                                              ? "bg-purple-600 shadow-purple-100"
+                                              : theme === "emerald"
+                                                ? "bg-emerald-600 shadow-emerald-100"
+                                                : "bg-amber-600 shadow-amber-100"
+                                    }`}
                                 >
                                     <div className="h-10 flex justify-between items-center mb-6">
                                         <p className="pl-1 text-2xl font-bold">
-                                            {region} {productMode} 패스트트랙
+                                            {region} {productMode}{" "}
+                                            {productMode === "입국" || productMode === "출국"
+                                                ? "패스트트랙"
+                                                : "차량"}
                                         </p>
                                         {productMode === "입국" &&
                                             (region === "호치민" || region === "하노이") && (
@@ -345,7 +420,15 @@ export default function CheckPage() {
                                     <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm space-y-4">
                                         <h3 className="font-black text-gray-900 flex items-center gap-2 mb-2 uppercase text-xs tracking-widest">
                                             <span
-                                                className={`w-1.5 h-4 rounded-full ${productMode === "입국" ? "bg-blue-500" : "bg-purple-500"}`}
+                                                className={`w-1.5 h-4 rounded-full ${
+                                                    theme === "blue"
+                                                        ? "bg-blue-500"
+                                                        : theme === "purple"
+                                                          ? "bg-purple-500"
+                                                          : theme === "emerald"
+                                                            ? "bg-emerald-500"
+                                                            : "bg-amber-500"
+                                                }`}
                                             ></span>{" "}
                                             Relay Action
                                         </h3>
@@ -354,17 +437,49 @@ export default function CheckPage() {
                                                 <div key={idx} className="relative">
                                                     <button
                                                         onClick={() => handleAction(idx)}
-                                                        className={`w-full p-4 rounded-2xl border-2 transition-all flex justify-between items-center ${step === idx ? (productMode === "입국" ? "border-blue-500 bg-blue-50 ring-4 ring-blue-50" : "border-purple-500 bg-purple-50 ring-4 ring-purple-50") : "border-gray-50 bg-white"}`}
+                                                        className={`w-full p-4 rounded-2xl border-2 transition-all flex justify-between items-center ${
+                                                            step === idx
+                                                                ? theme === "blue"
+                                                                    ? "border-blue-500 bg-blue-50 ring-4 ring-blue-50"
+                                                                    : theme === "purple"
+                                                                      ? "border-purple-500 bg-purple-50 ring-4 ring-purple-50"
+                                                                      : theme === "emerald"
+                                                                        ? "border-emerald-500 bg-emerald-50 ring-4 ring-emerald-50"
+                                                                        : "border-amber-500 bg-amber-50 ring-4 ring-amber-50"
+                                                                : "border-gray-50 bg-white"
+                                                        }`}
                                                     >
                                                         <div className="flex items-center gap-4">
                                                             <div className="text-left">
                                                                 <p
-                                                                    className={`text-[10px] font-black ${step === idx ? (productMode === "입국" ? "text-blue-600" : "text-purple-600") : "text-gray-300 uppercase"}`}
+                                                                    className={`text-[10px] font-black ${
+                                                                        step === idx
+                                                                            ? theme === "blue"
+                                                                                ? "text-blue-600"
+                                                                                : theme === "purple"
+                                                                                  ? "text-purple-600"
+                                                                                  : theme ===
+                                                                                      "emerald"
+                                                                                    ? "text-emerald-600"
+                                                                                    : "text-amber-600"
+                                                                            : "text-gray-300 uppercase"
+                                                                    }`}
                                                                 >
                                                                     STEP 0{idx + 1}
                                                                 </p>
                                                                 <p
-                                                                    className={`font-bold ${step === idx ? (productMode === "입국" ? "text-blue-900" : "text-purple-900") : "text-gray-600"}`}
+                                                                    className={`font-bold ${
+                                                                        step === idx
+                                                                            ? theme === "blue"
+                                                                                ? "text-blue-900"
+                                                                                : theme === "purple"
+                                                                                  ? "text-purple-900"
+                                                                                  : theme ===
+                                                                                      "emerald"
+                                                                                    ? "text-emerald-900"
+                                                                                    : "text-amber-900"
+                                                                            : "text-gray-600"
+                                                                    }`}
                                                                 >
                                                                     {section.title}
                                                                 </p>
@@ -390,7 +505,15 @@ export default function CheckPage() {
                                         </div>
                                         <button
                                             onClick={copyForSheet}
-                                            className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${productMode === "입국" ? "bg-blue-500 hover:bg-blue-600 shadow-blue-100" : "bg-purple-500 hover:bg-purple-600 shadow-purple-100"}`}
+                                            className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
+                                                theme === "blue"
+                                                    ? "bg-blue-500 hover:bg-blue-600 shadow-blue-100"
+                                                    : theme === "purple"
+                                                      ? "bg-purple-500 hover:bg-purple-600 shadow-purple-100"
+                                                      : theme === "emerald"
+                                                        ? "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-100"
+                                                        : "bg-amber-500 hover:bg-amber-600 shadow-amber-100"
+                                            }`}
                                         >
                                             구글 시트 입력
                                         </button>
@@ -401,6 +524,35 @@ export default function CheckPage() {
                     </div>
                 </div>
             </div>
+            <button
+                onClick={scrollToTop}
+                className={`fixed bottom-8 right-8 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 transform z-50 
+                    ${showTopButton ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0 pointer-events-none"}
+                    ${
+                        theme === "blue"
+                            ? "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
+                            : theme === "purple"
+                              ? "bg-purple-600 hover:bg-purple-700 shadow-purple-200"
+                              : theme === "emerald"
+                                ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200"
+                                : "bg-amber-600 hover:bg-amber-700 shadow-amber-200"
+                    }`}
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={3}
+                    stroke="currentColor"
+                    className="w-6 h-6"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4.5 15.75l7.5-7.5 7.5 7.5"
+                    />
+                </svg>
+            </button>
         </div>
     );
 }
