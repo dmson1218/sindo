@@ -90,7 +90,7 @@ export default function Home() {
                                 System Normal
                             </span>
                             <span className="text-gray-300">|</span>
-                            <span>v2.4.0</span>
+                            <span>v0.1.0</span>
                         </div>
                     </div>
                 </footer>
