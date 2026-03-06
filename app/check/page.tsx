@@ -9,6 +9,7 @@ import { useCheck } from "@/hooks/useCheck";
 import { ProductMode, Region, Section } from "@/types/check";
 import { copyToClipboard } from "@/utils/clipboard";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 export default function CheckPage() {
@@ -137,19 +138,21 @@ export default function CheckPage() {
         <div className="min-h-screen bg-gray-50 py-10 px-6 font-sans text-slate-900">
             <div className="max-w-7xl mx-auto space-y-8">
                 <header className="flex flex-col lg:flex-row justify-between items-center border-b border-gray-200 pb-6 gap-4">
-                    <h1
-                        className={`text-3xl font-black tracking-tight transition-colors duration-300 ${
-                            theme === "blue"
-                                ? "text-blue-600"
-                                : theme === "purple"
-                                  ? "text-purple-600"
-                                  : theme === "emerald"
-                                    ? "text-emerald-600"
-                                    : "text-amber-600"
-                        }`}
-                    >
-                        SINDO SMART CHECK
-                    </h1>
+                    <Link href="/" className="group transition-transform active:scale-95">
+                        <h1
+                            className={`text-3xl font-black tracking-tight transition-colors duration-300 ${
+                                theme === "blue"
+                                    ? "text-blue-600 group-hover:text-blue-700"
+                                    : theme === "purple"
+                                      ? "text-purple-600 group-hover:text-purple-700"
+                                      : theme === "emerald"
+                                        ? "text-emerald-600 group-hover:text-emerald-700"
+                                        : "text-amber-600 group-hover:text-amber-700"
+                            }`}
+                        >
+                            SINDO SMART CHECK
+                        </h1>
+                    </Link>
                     <div className="flex flex-wrap items-center gap-4">
                         <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
                             {regions.map((r) => (
