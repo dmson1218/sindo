@@ -3,6 +3,9 @@
 import { ArrowRight, Car, ClipboardCheck, Zap } from "lucide-react";
 import Link from "next/link";
 
+// 입력해야 하는 시트 바로가기 버튼 만들면 괜찮을 듯
+// 챗봇?
+
 export default function Home() {
     const menus = [
         {

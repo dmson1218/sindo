@@ -28,7 +28,7 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
             },
             {
                 title: "추천 상품",
-                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9437413373\n\n🚗 단독차량 / NO팁 / 지연대기 무료\n🚗 야간 추가금 없음\n\n▶ 다낭 시내 기준\n승용(1-2인) : 10,500원\nSUV(3-4인) : 16,500원\n승합(5-9인) : 27,500원\n\n■  다낭 인기 상품\n1. 단독 바나힐 야간 투어 (1인 81,000원)\n2. 단독 다낭 굿바이 투어 (1인 58,000원)\n3. 다낭 렌트투어 (1대 45,000원 ~)\n\nhttps://m.site.naver.com/1uGVi\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9437413373\n\n🚗 단독차량 / NO팁 / 지연대기 무료\n🚗 야간 추가금 없음\n\n▶ 다낭 시내 기준\n승용(1-2인) : 10,500원\nSUV(3-4인) : 20,200원\n승합(5-9인) : 33,600원\n\n■  다낭 인기 상품\n1. 단독 바나힐 야간 투어 (1인 81,000원)\n2. 단독 다낭 굿바이 투어 (1인 58,000원)\n3. 다낭 렌트투어 (1대 45,000원 ~)\n\nhttps://m.site.naver.com/1uGVi\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                 type: "text",
             },
             { title: "사진 3", content: "/cxr/cxr_a_3.png", type: "image" },

@@ -22,7 +22,7 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
             },
             {
                 title: "추천 상품",
-                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9097822099\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*주간 깜란/공항인근 기준\n승용(1-2인탑승) : 13,000원\nSUV(3-4인탑승) : 18,000원\n승합(5-10인탑승) : 30,500원\n\n나트랑 주간이용 (07:00~19:59)\n※ 야간 이용 (20:00~06:59) 시 +5,000원 추가\n\n■ ${region} 추천 상품\n1. ${region}출발 달랏투어 한국어가이드 성인 45,500원~\n2. ${region}출발 무이네 일출/일몰 투어 48,500원~\n\nhttps://m.site.naver.com/1uH0T\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9097822099\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*주간 깜란/공항인근 기준\n승용(1-2인탑승) : 13,000원\nSUV(3-4인탑승) : 22,000원\n승합(5-10인탑승) : 37,300원\n\n*주간 시내/빈펄 기준\n승용(1-2인탑승) : 23,800원\nSUV(3-4인탑승) : 29,900원\n승합(5-10인탑승) : 48,200원\n\n나트랑 주간이용 (07:00~19:59)\n※ 야간 이용 (20:00~06:59) 시 +5,000원 추가\n\n■ ${region} 추천 상품\n1. ${region}출발 달랏투어 한국어가이드 성인 45,500원~\n2. ${region}출발 무이네 일출/일몰 투어 48,500원~\n\nhttps://m.site.naver.com/1uH0T\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                 type: "text",
             },
             { title: "사진 3", content: "/cxr/cxr_a_3.png", type: "image" },
