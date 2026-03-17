@@ -309,23 +309,36 @@ export default function CheckPage() {
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-white/10 p-6 rounded-2xl border border-white/10 mb-4">
-                                        <div className="md:col-span-3">
+                                        <div className="md:col-span-4">
                                             <p className="text-xs opacity-70 mb-1">
-                                                {productMode === "입국" ? "도착일" : "출국일"}
+                                                {productMode === "입국" ? "도착일" : "미팅 시간"}
                                             </p>
                                             <p className="text-2xl font-black">
-                                                {result.arrivalDate}
+                                                {productMode === "입국"
+                                                    ? result.arrivalDate
+                                                    : `${result.meetingDate}, ${result.meetingTime}`}
                                             </p>
                                         </div>
                                         <div className="md:col-span-4">
                                             <p className="text-xs opacity-70 mb-1">
                                                 항공편명 / 시간
                                             </p>
-                                            <p className="text-2xl font-black">
-                                                {result.flightNum}, {result.arrivalTime}
-                                            </p>
+                                            {productMode === "입국" ? (
+                                                <p className="text-2xl font-black">
+                                                    {result.flightNum}, {result.arrivalTime}
+                                                </p>
+                                            ) : (
+                                                <>
+                                                    <p className="text-2xl font-black">
+                                                        {result.flightNum}
+                                                    </p>
+                                                    <p className="text-2xl font-black">
+                                                        {result.arrivalDate}, {result.arrivalTime}
+                                                    </p>
+                                                </>
+                                            )}
                                         </div>
-                                        <div className="md:col-span-5">
+                                        <div className="md:col-span-4">
                                             <p className="text-xs opacity-70 mb-1">이용인원</p>
                                             <p className="text-2xl font-black break-keep">
                                                 {result.passengerDisplay}

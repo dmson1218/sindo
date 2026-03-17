@@ -9,6 +9,8 @@ export interface ParsedData {
     fullDate: string;
     flightNum: string;
     arrivalTime: string;
+    meetingDate: string;
+    meetingTime: string;
     bookerName: string;
     passengerCount: number;
     passengers: Passenger[];

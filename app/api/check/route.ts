@@ -62,6 +62,13 @@ export async function POST(req: Request) {
         };
     });
 
+    const [arrHour, arrMin] = rawData.arrivalTime.split(":").map(Number);
+    const meetingDateObj = new Date(rawData.fullDate);
+    meetingDateObj.setHours(arrHour - 2, arrMin); // 2시간 전 설정 (자동으로 전날 보정됨)
+
+    const meetingDate = `${meetingDateObj.getMonth() + 1}/${meetingDateObj.getDate()} (${days[meetingDateObj.getDay()]})`;
+    const meetingTime = meetingDateObj.toTimeString().substring(0, 5); // HH:mm 형식
+
     const dateObj = new Date(rawData.fullDate);
     const arrivalDate = `${dateObj.getMonth() + 1}/${dateObj.getDate()} (${days[dateObj.getDay()]})`;
 
@@ -70,6 +77,8 @@ export async function POST(req: Request) {
         fullDate: rawData.fullDate,
         flightNum: rawData.flightNum,
         arrivalTime: rawData.arrivalTime,
+        meetingDate: meetingDate,
+        meetingTime: meetingTime,
         bookerName: rawData.bookerName || processedPassengers[0]?.name || "예약자",
         passengerCount: processedPassengers.length,
         passengers: processedPassengers,
