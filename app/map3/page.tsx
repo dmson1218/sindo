@@ -21,7 +21,7 @@ export default function MapPage() {
                         paths={ZONE_1_COORDS}
                         fillColor="red"
                         fillOpacity={0.3}
-                        strokeColor="yellow"
+                        strokeWeight={0}
                     />
                 </Map>
             </APIProvider>

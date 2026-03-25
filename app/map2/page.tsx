@@ -17,8 +17,18 @@ export default function MapPage() {
                     gestureHandling={"greedy"}
                     disableDefaultUI={true} // 깔끔하게 기본 버튼들 제거
                 >
-                    <Polygon paths={ZONE_1_COORDS} fillColor="yellow" fillOpacity={0.4} />
-                    <Polygon paths={ZONE_2_COORDS} fillColor="blue" fillOpacity={0.2} />
+                    <Polygon
+                        paths={ZONE_1_COORDS}
+                        fillColor="yellow"
+                        fillOpacity={0.4}
+                        strokeWeight={0}
+                    />
+                    <Polygon
+                        paths={ZONE_2_COORDS}
+                        fillColor="blue"
+                        fillOpacity={0.2}
+                        strokeWeight={0}
+                    />
                 </Map>
             </APIProvider>
         </div>
