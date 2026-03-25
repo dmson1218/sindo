@@ -15,7 +15,7 @@ export default function MapPage() {
     const GOOGLE_MAPS_API_KEY = "AIzaSyAlVrGY1wPyEp8OBj9CkYhXVexlezY5LEg";
 
     return (
-        <div style={{ width: "100%", height: "1000px", borderRadius: "20px", overflow: "hidden" }}>
+        <div style={{ width: "100%", height: "1300px", borderRadius: "20px", overflow: "hidden" }}>
             <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
                 <Map
                     defaultCenter={{ lat: 13.897, lng: 100.626 }} // 돈므앙 공항 좌표
@@ -25,32 +25,32 @@ export default function MapPage() {
                 >
                     <Polygon
                         paths={ZONE_1_COORDS}
-                        fillColor="orange"
-                        fillOpacity={0.3}
+                        fillColor="yellow"
+                        fillOpacity={0.4}
                         strokeWeight={0}
                     />
                     <Polygon
                         paths={ZONE_2_COORDS}
                         fillColor="blue"
-                        fillOpacity={0.3}
+                        fillOpacity={0.2}
                         strokeWeight={0}
                     />
                     <Polygon
                         paths={ZONE_3_COORDS}
                         fillColor="orange"
-                        fillOpacity={0.3}
+                        fillOpacity={0.4}
                         strokeWeight={0}
                     />
                     <Polygon
                         paths={ZONE_4_COORDS}
                         fillColor="yellow"
-                        fillOpacity={0.3}
+                        fillOpacity={0.4}
                         strokeWeight={0}
                     />
                     <Polygon
                         paths={ZONE_5_COORDS}
                         fillColor="pink"
-                        fillOpacity={0.3}
+                        fillOpacity={0.4}
                         strokeWeight={0}
                     />
                 </Map>
