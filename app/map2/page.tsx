@@ -1,5 +1,6 @@
 "use client";
 
+import { ZONE_1_COORDS as zone1 } from "@/constants/zones3";
 import { APIProvider, Map } from "@vis.gl/react-google-maps";
 import { Polygon } from "../../components/Polygon";
 import { ZONE_1_COORDS, ZONE_2_COORDS } from "../../constants/zones2";
@@ -9,7 +10,7 @@ export default function MapPage() {
     const GOOGLE_MAPS_API_KEY = "AIzaSyAlVrGY1wPyEp8OBj9CkYhXVexlezY5LEg";
 
     return (
-        <div style={{ width: "100%", height: "1300px", borderRadius: "20px", overflow: "hidden" }}>
+        <div style={{ width: "100%", height: "1500px", borderRadius: "20px", overflow: "hidden" }}>
             <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
                 <Map
                     defaultCenter={{ lat: 12.831, lng: 100.99 }} // 돈므앙 공항 좌표
@@ -29,6 +30,7 @@ export default function MapPage() {
                         fillOpacity={0.2}
                         strokeWeight={0}
                     />
+                    <Polygon paths={zone1} fillColor="red" fillOpacity={0.3} strokeWeight={0} />
                 </Map>
             </APIProvider>
         </div>
