@@ -160,6 +160,7 @@ export default function CheckPage() {
                                     key={r}
                                     onClick={() => {
                                         setRegion(r);
+                                        setIsVip(false);
                                         setStep(0);
                                     }}
                                     className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
@@ -184,6 +185,7 @@ export default function CheckPage() {
                         <button
                             onClick={() => {
                                 setProductMode("입국");
+                                setIsVip(false);
                                 setStep(0);
                             }}
                             className={`px-4 py-1.5 rounded-xl font-bold transition-all ${productMode === "입국" ? "bg-blue-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
