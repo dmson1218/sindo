@@ -101,5 +101,43 @@ export const getStepHAN = (
     }
 
     // 출국 모드
-    return [];
+    return [
+        {
+            title: "인사말",
+            content: `안녕하세요, 신도트립 입니다.\n"${region} 출국 패스트트랙" 확정 안내 드립니다.`,
+            type: "text",
+        },
+        {
+            title: "확정 정보",
+            content: `[${region} 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 하노이 국제공항 출국장 A 앞 (사진참고)\n■ 이용인원 : ${result.passengerDisplay}`,
+            type: "text",
+        },
+        { title: "사진 1", content: "/han/han_d_1.png", type: "image" },
+        { title: "사진 2", content: "/han/han_d_2.png", type: "image" },
+        {
+            title: "이용 방법",
+            content: `[이용방법]\n■ 당일 미팅전 대표자분의 사진 1장 부탁드립니다.\n(공항 내 규정상 피켓 없이 진행되어야 하는 어려움이 있어, 현장에서 인상착의 확인을 위한 사진입니다.)\n\n① 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n② 미팅 후 직원이 에스코트하여 빠른출국 서비스 진행이 됩니다.`,
+            type: "text",
+        },
+        {
+            title: "추가 안내",
+            content: `[출국 패스트트랙 추가 안내]\n◇ 안내된 미팅 시간 10분 전부터 대기하며, 수속 시간을 고려해 미팅 시간 이후 10분까지 기다립니다.\n◇ 현지 공항의 보안 등급 강화 등의 사유로 인해 빠른 보안 심사 서비스가 일시 중단될 수 있는 점 이용에 참고 부탁드립니다.\n◇ 현지 공항의 혼잡도에 따라 서비스 만족도에 차이가 있을 수 있는 점 양해 부탁드립니다.`,
+            type: "text",
+        },
+        {
+            title: "지연/변동 안내",
+            content: `[항공편 지연/변동 안내]\n◆ 항공편 지연 또는 미팅 시간보다 일찍 도착하시거나 늦어지실 경우, 사전에 연락 주시면 가능한 범위 내에서 최대한 서비스 시간을 조정하여 도움드리고 있습니다.`,
+            type: "text",
+        },
+        {
+            title: "접수 안내",
+            content: `문의사항 있으시면 언제든지 연락 바랍니다. 또한 현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            type: "text",
+        },
+        {
+            title: "구매 확정",
+            content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
+            type: "text",
+        },
+    ];
 };
