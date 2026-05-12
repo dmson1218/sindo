@@ -48,15 +48,20 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
         },
         {
             title: "확정 정보",
-            content: `[${region} 깜란 공항 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : ${region} 깜란공항 2층 출국장 B카운터(B1) 맞은편 부스\n■ 이용인원 : ${result.passengerDisplay}`,
+            content: `[${region} 깜란 공항 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 나트랑 깜란공항 2층 출국장 맞은편 D카운터 앞 (사진참조)\n■ 이용인원 : ${result.passengerDisplay}`,
             type: "text",
         },
         { title: "사진 1", content: "/cxr/cxr_d_1.png", type: "image" },
-        { title: "사진 2 & 3", content: "/cxr/cxr_d_2.png", type: "image" },
-        { title: "사진 2 & 3", content: "/cxr/cxr_d_3.png", type: "image" },
+        { title: "사진 2", content: "/cxr/cxr_d_2.png", type: "image" },
+        { title: "사진 3", content: "/cxr/cxr_d_3.png", type: "image" },
         {
-            title: "이용 방법",
+            title: "(보안 유무) 이용 방법 (보안 X)",
             content: `[이용방법]\n* 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n* 미팅 후 직원이 에스코트하여 빠른출국 서비스 진행이 됩니다.`,
+            type: "text",
+        },
+        {
+            title: "(보안 유무) 이용 방법 (보안 O)",
+            content: `[이용방법]\n* 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n* 미팅 후 직원이 에스코트하여 빠른출국+빠른보안 서비스 진행이 됩니다.`,
             type: "text",
         },
         {
