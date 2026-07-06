@@ -36,6 +36,11 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
                 content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
                 type: "text",
             },
+            {
+                title: "출국 추천",
+                content: `📢 7월 18일부터 8월 28일까지는 성수기 혼잡 기간으로 공항 대기 시간이 길어질 수 있습니다.\n\n보다 여유롭고 편안한 출국을 원하신다면 출국 패스트트랙 서비스 이용을 추천드립니다.\n\n▼ 나트랑 출국 패스트트랙\nhttps://m.site.naver.com/2bNji`,
+                type: "text",
+            },
         ];
     }
 
