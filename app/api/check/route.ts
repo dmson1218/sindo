@@ -42,12 +42,12 @@ export async function POST(req: Request) {
 
     const processedPassengers = rawData.passengers.map((p: { name: string; birth: string }) => {
         let birth = p.birth.replace(/[^0-9]/g, "");
-
+        console.log(birth);
         if (birth.length === 6) {
-            const yy = parseInt(birth.substring(0, 2));
+            const yy = birth.substring(0, 2);
             const mm = birth.substring(2, 4);
             const dd = birth.substring(4, 6);
-            const year = yy > 30 ? `19${yy}` : `20${yy}`;
+            const year = parseInt(yy) > 30 ? `19${yy}` : `20${yy}`;
             birth = `${dd}-${mm}-${year}`;
         } else if (birth.length === 8) {
             const yyyy = birth.substring(0, 4);
