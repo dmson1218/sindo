@@ -20,12 +20,13 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
                 content: `[이용방법]\n입국심사장 들어가는 입구에 (신도트립) 미팅보드 든 직원이 대기하고 있습니다. 직원에게 고객님 성함 말씀하시면 탑승권으로 정보 확인 후 [지정된 패스트트랙 라인]으로 안내 도와드립니다.\n\n★현지 스텝이 확인용 사진 요구시 여권이 아닌 티켓(탑승권)으로 제시 부탁드립니다.`,
                 type: "text",
             },
+            { title: "사진 3", content: "/cxr/cxr_a_3.png", type: "image" },
             {
                 title: "추천 상품",
-                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9097822099\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*주간 깜란/공항인근 기준\n승용(1-2인탑승) : 13,000원\nSUV(3-4인탑승) : 22,000원\n승합(5-10인탑승) : 37,300원\n\n*주간 시내/빈펄 기준\n승용(1-2인탑승) : 23,800원\nSUV(3-4인탑승) : 29,900원\n승합(5-10인탑승) : 48,200원\n\n나트랑 주간이용 (07:00~19:59)\n※ 야간 이용 (20:00~06:59) 시 +5,000원 추가\n\n■ ${region} 추천 상품\n1. ${region}출발 달랏투어 한국어가이드 성인 45,500원~\n2. ${region}출발 무이네 일출/일몰 투어 48,500원~\n\nhttps://m.site.naver.com/1uH0T\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9097822099\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*주간 깜란/공항인근 기준\n승용(1-2인탑승) : 13,000원\nSUV(3-4인탑승) : 22,000원\n승합(5-10인탑승) : 37,300원\n\n*주간 시내/빈펄 기준\n승용(1-2인탑승) : 23,800원\nSUV(3-4인탑승) : 29,900원\n승합(5-10인탑승) : 48,200원\n\n나트랑 주간이용 (07:00~19:59)\n※ 야간 이용 (20:00~06:59) 시 +5,000원 추가\n\n■ ${region} 추천 상품\n1. ${region} 출국 패스트트랙 (18,700원~)\n2. ${region}출발 무이네 일출/일몰 투어 48,500원~\n\nhttps://m.site.naver.com/1uH0T\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                 type: "text",
             },
-            { title: "사진 3", content: "/cxr/cxr_a_3.png", type: "image" },
+            { title: "사진 4", content: "/cxr/cxr_a_4.png", type: "image" },
             {
                 title: "접수 안내",
                 content: `예약 건은 정상 접수 되었습니다.\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다😊`,
@@ -34,11 +35,6 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
             {
                 title: "구매 확정",
                 content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
-                type: "text",
-            },
-            {
-                title: "출국 추천",
-                content: `📢 7월 18일부터 8월 28일까지는 성수기 혼잡 기간으로 공항 대기 시간이 길어질 수 있습니다.\n\n보다 여유롭고 편안한 출국을 원하신다면 출국 패스트트랙 서비스 이용을 추천드립니다.\n\n▼ 나트랑 출국 패스트트랙\nhttps://m.site.naver.com/2bNji`,
                 type: "text",
             },
         ];

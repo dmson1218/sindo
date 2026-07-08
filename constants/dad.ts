@@ -14,11 +14,7 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
                 type: "text",
             },
             { title: "사진 1", content: "/dad/dad_a_1.png", type: "image" },
-            {
-                title: "추가 안내",
-                content: `[추가안내]\n현지공항사정으로 예고없이 패스트트랙 서비스가 일시중지되는 사례가 간혹 있습니다.이 경우 일반 입국심사대를 통해 입국해주세요. 이후[카톡채널>신도트립]으로 간략한 사유와 환불요청하시면 확인 절차 후 전액 환불해드립니다.`,
-                type: "text",
-            },
+
             { title: "사진 2 & 3", content: "/dad/dad_a_2.png", type: "image" },
             { title: "사진 2 & 3", content: "/dad/dad_a_3.png", type: "image" },
             {
@@ -27,11 +23,17 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
                 type: "text",
             },
             {
-                title: "추천 상품",
-                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9437413373\n\n🚗 단독차량 / NO팁 / 지연대기 무료\n🚗 야간 추가금 없음\n\n▶ 다낭 시내 기준\n승용(1-2인) : 10,500원\nSUV(3-4인) : 20,200원\n승합(5-9인) : 33,600원\n\n■  다낭 인기 상품\n1. 단독 바나힐 야간 투어 (1인 81,000원)\n2. 단독 다낭 굿바이 투어 (1인 58,000원)\n3. 다낭 렌트투어 (1대 45,000원 ~)\n\nhttps://m.site.naver.com/1uGVi\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                title: "추가 안내",
+                content: `[추가안내]\n현지공항사정으로 예고없이 패스트트랙 서비스가 일시중지되는 사례가 간혹 있습니다.이 경우 일반 입국심사대를 통해 입국해주세요. 이후[카톡채널>신도트립]으로 간략한 사유와 환불요청하시면 확인 절차 후 전액 환불해드립니다.`,
                 type: "text",
             },
-            { title: "사진 3", content: "/cxr/cxr_a_3.png", type: "image" },
+            { title: "사진 4", content: "/cxr/cxr_a_3.png", type: "image" },
+            {
+                title: "추천 상품",
+                content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9437413373\n\n🚗 단독차량 / NO팁 / 지연대기 무료\n🚗 야간 추가금 없음\n\n▶ 다낭 시내 기준\n승용(1-2인) : 10,500원\nSUV(3-4인) : 16,500원\n승합(5-9인) : 27,500원\n\n■  다낭 인기 상품\n1. 다낭 출국 패스트트랙 (1인 아동 4,300원/성인 21,300원~)\n2. 단독 다낭 굿바이 투어 (1인 58,000원)\n3. 다낭 렌트투어 (1대 45,000원 ~)\n\nhttps://m.site.naver.com/1uGVi\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                type: "text",
+            },
+            { title: "사진 5", content: "/dad/dad_a_4.png", type: "image" },
             {
                 title: "접수 안내",
                 content: `예약 건은 정상 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다😊`,
@@ -40,11 +42,6 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
             {
                 title: "구매 확정",
                 content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
-                type: "text",
-            },
-            {
-                title: "출국 추천",
-                content: `📢 7월 18일부터 8월 28일까지는 성수기 혼잡 기간으로 공항 대기 시간이 길어질 수 있습니다.\n\n보다 여유롭고 편안한 출국을 원하신다면 출국 패스트트랙 서비스 이용을 추천드립니다.\n\n▼ 다낭 출국 패스트트랙\nhttps://m.site.naver.com/2bNkk`,
                 type: "text",
             },
         ];
