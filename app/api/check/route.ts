@@ -25,7 +25,7 @@ export async function POST(req: Request) {
         2. passengers: 
             - name: 영문 대문자 (성/이름 구분 없이 전체)
             - kor: 한글 이름 (성함)
-            - birth: 숫자만 추출 (YYMMDD 또는 YYYYMMDD)
+            - birth: 오직 숫자만 추출 (주민번호 앞자리 YYMMDD 또는 YYYYMMDD 형태 원본 그대로 추출하며, 임의로 변환하거나 앞에 0을 추가하여 연도를 변경하지 말 것.)
         3. arrivalTime: 24시간 형식 (HH:mm)
         4. fullDate: 연도 미기재 시 오늘 기준 가장 가까운 미래로 추론 (YYYY-MM-DD)`,
         generationConfig: {
