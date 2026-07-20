@@ -27,7 +27,7 @@ export const getStepPQC = (mode: ProductMode, region: Region, result: CheckResul
             },
             {
                 title: "구매 확정",
-                content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
+                content: `★★ 확정 안내를 받으신 후에는 반드시 "네이버>구매확정" 버튼을 눌러 주시기 바랍니다.★★`,
                 type: "text",
             },
         ];
@@ -68,7 +68,7 @@ export const getStepPQC = (mode: ProductMode, region: Region, result: CheckResul
         },
         {
             title: "구매 확정",
-            content: `★★ 확정 안내를 받으신 후에는 반드시 '구매확정' 버튼을 눌러 주시기 바랍니다.★★`,
+            content: `★★ 확정 안내를 받으신 후에는 반드시 "네이버>구매확정" 버튼을 눌러 주시기 바랍니다.★★`,
             type: "text",
         },
     ];
