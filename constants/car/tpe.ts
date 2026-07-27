@@ -48,11 +48,6 @@ export const getStepTPE = (
                 content: `배차정보는 이용일 1일전까지 안내 드리겠습니다. 감사합니다😄`,
                 type: "text",
             },
-            {
-                title: "구매 확정",
-                content: `★★ 확정 안내를 받으신 후에는 반드시 "네이버>구매확정" 버튼을 눌러 주시기 바랍니다.★★`,
-                type: "text",
-            },
         ];
     }
 
