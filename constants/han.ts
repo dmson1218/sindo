@@ -41,6 +41,7 @@ export const getStepHAN = (
                     content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9783453595\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 24,000원\nSUV(3-4인) : 28,000원\n승합(5-10인) : 39,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 44,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                     type: "text",
                 },
+                { title: "사진 3", content: "/temp/incheon.png", type: "image" },
                 {
                     title: "접수 안내",
                     content: `예약 건은 [하노이 입국 패스트트랙 - 개별 입국 서비스] 로 정상 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다 😊`,
@@ -81,6 +82,7 @@ export const getStepHAN = (
                     content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9783453595\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 24,000원\nSUV(3-4인) : 28,000원\n승합(5-10인) : 39,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 44,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                     type: "text",
                 },
+                { title: "사진 3", content: "/temp/incheon.png", type: "image" },
                 {
                     title: "접수 안내",
                     content: `예약 건은 정상 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다 😊`,

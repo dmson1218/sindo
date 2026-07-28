@@ -27,6 +27,7 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
                 type: "text",
             },
             { title: "사진 4", content: "/cxr/cxr_a_4.png", type: "image" },
+            { title: "사진 5", content: "/temp/incheon.png", type: "image" },
             {
                 title: "접수 안내",
                 content: `예약 건은 정상 접수 되었습니다.\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다😊`,
