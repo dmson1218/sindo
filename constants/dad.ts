@@ -58,8 +58,13 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
         { title: "사진 1", content: "/dad/dad_d_1.png", type: "image" },
         { title: "사진 2", content: "/dad/dad_d_2.png", type: "image" },
         {
-            title: "이용 방법",
+            title: "(보안 유무) 이용 방법 (보안 X)",
             content: `[이용방법]\n① 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n② 미팅 후 직원이 에스코트하여 빠른출국 서비스 진행이 됩니다.`,
+            type: "text",
+        },
+        {
+            title: "(보안 유무) 이용 방법 (보안 O)",
+            content: `[이용방법]\n① 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n② 미팅 후 직원이 에스코트하여 빠른출국+빠른보안 서비스 진행이 됩니다.`,
             type: "text",
         },
         {
@@ -73,8 +78,13 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
             type: "text",
         },
         {
-            title: "접수 안내",
+            title: "(보안 유무) 접수 안내 (보안 X)",
             content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 불포함으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            type: "text",
+        },
+        {
+            title: "(보안 유무) 접수 안내 (보안 O)",
+            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 포함으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
             type: "text",
         },
     ];
