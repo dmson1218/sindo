@@ -1,6 +1,8 @@
 "use client";
 
 import { getStepCXR } from "@/constants/car/cxr";
+import { getStepDAD } from "@/constants/car/dad";
+import { getStepHAN } from "@/constants/car/han";
 import { getStepSGN } from "@/constants/car/sgn";
 import { getStepTPE } from "@/constants/car/tpe";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -45,7 +47,7 @@ export default function TaipeiCarPage() {
     const [terminal, setTerminal] = useState("1"); // 공항 터미널 정보
     const [step, setStep] = useState(0);
 
-    const regions = ["나트랑", "호치민", "대만"];
+    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만"];
 
     useEffect(() => {
         const handleShowButton = () => {
@@ -82,6 +84,24 @@ export default function TaipeiCarPage() {
                 );
             case "호치민":
                 return getStepSGN(
+                    carMode,
+                    region,
+                    result,
+                    carType,
+                    googlePlace?.name,
+                    googlePlace?.url,
+                );
+            case "다낭":
+                return getStepDAD(
+                    carMode,
+                    region,
+                    result,
+                    carType,
+                    googlePlace?.name,
+                    googlePlace?.url,
+                );
+            case "하노이":
+                return getStepHAN(
                     carMode,
                     region,
                     result,

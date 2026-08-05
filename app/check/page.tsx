@@ -44,7 +44,7 @@ export default function CheckPage() {
         });
     };
 
-    const regions: Region[] = ["나트랑", "다낭", "호치민", "하노이", "푸꾸옥"];
+    const regions: Region[] = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥"];
 
     const sections: Section[] = useMemo(() => {
         if (!result) return [];
