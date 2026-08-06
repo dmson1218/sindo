@@ -72,8 +72,13 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
             type: "text",
         },
         {
-            title: "접수 안내",
-            content: `문의사항 있으시면 언제든지 연락 바랍니다. 또한 현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            title: "(보안 유무) 접수 안내 (보안 X)",
+            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 불포함으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            type: "text",
+        },
+        {
+            title: "(보안 유무) 접수 안내 (보안 O)",
+            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 포함으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
             type: "text",
         },
     ];
