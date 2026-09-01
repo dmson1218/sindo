@@ -57,13 +57,13 @@ export const getStepHAN = (
                     content: `안녕하세요, 신도트립 입니다.\n"${region} 입국 패스트트랙" 확정 안내 드립니다.`,
                     type: "text",
                 },
-
-                { title: "사진 1", content: "/han/han_a_1.png", type: "image" },
                 {
-                    title: "추가 안내",
-                    content: `[추가안내]\n현지공항사정으로 예고없이 패스트트랙 서비스가 일시중지되는 사례가 간혹 있습니다.이 경우 일반 입국심사대를 통해 입국해주세요. 이후[카톡채널>신도트립]으로 간략한 사유와 환불요청하시면 확인 절차 후 전액 환불해드립니다.`,
+                    title: "확정 정보",
+                    content: `[${region} 입국 패스트트랙 확정 안내]\n베트남 도착일 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n이용인원 : ${result.passengerDisplay}`,
                     type: "text",
                 },
+                { title: "사진 1", content: "/han/han_a_1.png", type: "image" },
+
                 { title: "사진 2 & 3", content: "/han/han_a_2.png", type: "image" },
                 { title: "사진 2 & 3", content: "/han/han_a_3.png", type: "image" },
                 {
@@ -72,8 +72,8 @@ export const getStepHAN = (
                     type: "text",
                 },
                 {
-                    title: "확정 정보",
-                    content: `[${region} 입국 패스트트랙 확정 안내]\n베트남 도착일 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n이용인원 : ${result.passengerDisplay}`,
+                    title: "추가 안내",
+                    content: `[추가안내]\n현지공항사정으로 예고없이 패스트트랙 서비스가 일시중지되는 사례가 간혹 있습니다.이 경우 일반 입국심사대를 통해 입국해주세요. 이후[카톡채널>신도트립]으로 간략한 사유와 환불요청하시면 확인 절차 후 전액 환불해드립니다.`,
                     type: "text",
                 },
                 {
