@@ -35,12 +35,12 @@ export const getStepHAN = (
                 },
                 {
                     title: "(주간 or 야간) 주간",
-                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9783453595\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 17,000원\nSUV(3-4인) : 25,700원\n승합(5-10인) : 39,100원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 38,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://m.site.naver.com/2fMPr\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 17,000원\nSUV(3-4인) : 25,700원\n승합(5-10인) : 39,100원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 아동 20,000원 / 성인 38,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                     type: "text",
                 },
                 {
                     title: "(주간 or 야간) 야간",
-                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9783453595\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 24,000원\nSUV(3-4인) : 28,000원\n승합(5-10인) : 39,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 44,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://m.site.naver.com/2fMPr\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 24,000원\nSUV(3-4인) : 28,000원\n승합(5-10인) : 39,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 아동 20,000원 / 성인 38,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                     type: "text",
                 },
                 { title: "사진 3", content: "/temp/incheon.png", type: "image" },
@@ -78,12 +78,12 @@ export const getStepHAN = (
                 },
                 {
                     title: "(주간 or 야간) 주간",
-                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9783453595\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 17,000원\nSUV(3-4인) : 21,000원\n승합(5-10인) : 32,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 44,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://m.site.naver.com/2fMPr\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 17,000원\nSUV(3-4인) : 25,700원\n승합(5-10인) : 39,100원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 아동 20,000원 / 성인 38,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                     type: "text",
                 },
                 {
                     title: "(주간 or 야간) 야간",
-                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://smartstore.naver.com/sindotrip/products/9783453595\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 24,000원\nSUV(3-4인) : 28,000원\n승합(5-10인) : 39,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 44,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+                    content: `■ 하노이 공항 픽업/샌딩 상품안내\nhttps://m.site.naver.com/2fMPr\n\n★ 단독차량 / NO팁 / 지연대기 무료\n\n*시내 주간 기준\n승용(1-2인) : 24,000원\nSUV(3-4인) : 28,000원\n승합(5-10인) : 39,000원\n\n▽ 하노이 추천 상품\n하노이 출국 패스트트랙 보안검색대포함 (1인 아동 20,000원 / 성인 38,000원)\n하노이 차량 렌트 6시간 10시간 (75,000원~)\nhttps://m.site.naver.com/1uGXN\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                     type: "text",
                 },
                 { title: "사진 3", content: "/temp/incheon.png", type: "image" },
