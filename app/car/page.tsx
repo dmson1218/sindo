@@ -242,8 +242,8 @@ export default function TaipeiCarPage() {
                 "-",
                 result.bookerEngName,
                 result.passengerCount,
-                region + " 국제 공항",
                 googlePlace?.name,
+                region + " 국제 공항",
             ].join("\t");
         } else {
             rows = "";
