@@ -232,6 +232,19 @@ export default function TaipeiCarPage() {
                 region + " 국제 공항",
                 googlePlace?.name,
             ].join("\t");
+        } else if (carMode === "샌딩") {
+            rows = [
+                result.fullDate,
+                result.bookerName,
+                region + " 샌딩",
+                carType === "승용차" ? "4S" : carType === "SUV" ? "7S" : "16S",
+                result.arrivalTime,
+                "-",
+                result.bookerEngName,
+                result.passengerCount,
+                region + " 국제 공항",
+                googlePlace?.name,
+            ].join("\t");
         } else {
             rows = "";
         }
