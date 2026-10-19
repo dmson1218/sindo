@@ -44,7 +44,7 @@ export const getStepCXR = (mode: ProductMode, region: Region, result: CheckResul
         },
         {
             title: "확정 정보",
-            content: `[${region} 깜란 공항 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 나트랑 깜란공항 2층 출국장 (사진참조)\n■ 이용인원 : ${result.passengerDisplay}`,
+            content: `[${region} 깜란 공항 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 나트랑 깜란공항 2층 출국장 우측 (사진참고)\n■ 이용인원 : ${result.passengerDisplay}`,
             type: "text",
         },
         { title: "사진 1", content: "/cxr/cxr_d_1.png", type: "image" },
