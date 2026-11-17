@@ -108,11 +108,12 @@ export const getStepHAN = (
         },
         {
             title: "확정 정보",
-            content: `[${region} 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 하노이 국제공항 출국장 A 앞 (사진참고)\n■ 이용인원 : ${result.passengerDisplay}`,
+            content: `[${region} 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 하노이 국제공항 출국장 J기둥 맞은편 AN BÌNH(안빈) 티켓 카운터\n■ 이용인원 : ${result.passengerDisplay}`,
             type: "text",
         },
         { title: "사진 1", content: "/han/han_d_1.png", type: "image" },
         { title: "사진 2", content: "/han/han_d_2.png", type: "image" },
+        { title: "사진 3", content: "/han/han_d_3.png", type: "image" },
         {
             title: "이용 방법",
             content: `[출국 패스트트랙 이용 가이드]\n\n1. 이용 절차\n① 개별 체크인 및 수하물 위탁을 마친 후, \n🚨 [중요!] 미팅 장소로 이동하시면서 카톡 채널로 연락해 주세요.\n② 현장 직원과 만나 에스코트 하에 빠른 출국 및 보안 검색 서비스를 진행합니다.\n\n2. 상황별 안내 및 유의사항\n● 미팅 시간 변경 : 항공편 지연 또는 조기·지연 도착 시 미리 카톡 채널로 연락해 주시면 시간을 조정해 드립니다.\n● 공항 혼잡 시 : 패스트트랙을 이용하시더라도 현지 공항 혼잡도에 따라 대기 시간이 발생할 수 있습니다.\n● 보안 강화 시 : 현지 공항의 보안 규정 및 운영 상황에 따라 빠른 보안 검색 서비스가 일시 제한되거나 중단될 수 있습니다.`,
@@ -120,7 +121,7 @@ export const getStepHAN = (
         },
         {
             title: "접수 안내",
-            content: `문의사항 있으시면 언제든지 연락 바랍니다. 또한 현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 포함으로 접수 되었습니다.\n\n문의사항 있으시면 언제든지 연락 바랍니다. 또한 현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
             type: "text",
         },
     ];
