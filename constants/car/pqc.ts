@@ -31,7 +31,7 @@ export const getStepPQC = (
                 content: `안녕하세요, 신도트립 입니다.\n"푸꾸옥 공항 픽업 확정 안내 드립니다.`,
                 type: "text",
             },
-            { title: "사진 1", content: "/car/han_p_1.png", type: "image" },
+            { title: "사진 1", content: "/car/pqc_p_1.png", type: "image" },
             {
                 title: "확정 정보",
                 content: `[푸꾸옥 공항(국제선) 픽업 확정안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n이용일자 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n미팅장소 : 푸꾸옥 국제공항 국제선 도착층 외부 2번 기둥\n도착장소 : ${googlePlaceName}\n( ${googlePlaceURL} )`,
