@@ -3,6 +3,7 @@
 import { getStepCXR } from "@/constants/car/cxr";
 import { getStepDAD } from "@/constants/car/dad";
 import { getStepHAN } from "@/constants/car/han";
+import { getStepPQC } from "@/constants/car/pqc";
 import { getStepSGN } from "@/constants/car/sgn";
 import { getStepTPE } from "@/constants/car/tpe";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -102,6 +103,15 @@ export default function TaipeiCarPage() {
                 );
             case "하노이":
                 return getStepHAN(
+                    carMode,
+                    region,
+                    result,
+                    carType,
+                    googlePlace?.name,
+                    googlePlace?.url,
+                );
+            case "푸꾸옥":
+                return getStepPQC(
                     carMode,
                     region,
                     result,
