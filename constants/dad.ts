@@ -33,7 +33,6 @@ export const getStepDAD = (mode: ProductMode, region: Region, result: CheckResul
                 content: `■ ${region} 공항 픽업/샌딩 상품안내\nhttps://m.site.naver.com/2fMPi\n\n🚗 단독차량 / NO팁 / 지연대기 무료\n🚗 야간 추가금 없음\n\n▶ 다낭 시내 기준\n승용(1-2인) : 10,500원\nSUV(3-4인) : 20,200원\n승합(5-9인) : 33,600원\n\n■  다낭 인기 상품\n1. 다낭 출국 패스트트랙 (1인 아동 4,300원/성인 19,200원~)\n2. 단독 다낭 체크아웃 투어 (1인 58,000원)\n3. 다낭 렌트투어 (1대 45,000원 ~)\n\nhttps://m.site.naver.com/1uGVi\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                 type: "text",
             },
-            { title: "사진 6", content: "/temp/incheon.png", type: "image" },
             {
                 title: "접수 안내",
                 content: `예약 건은 정상 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다😊`,
