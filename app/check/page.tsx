@@ -276,7 +276,9 @@ export default function CheckPage() {
                                                 : "차량"}
                                         </p>
                                         {productMode === "입국" &&
-                                            (region === "호치민" || region === "하노이") && (
+                                            (region === "호치민" ||
+                                                region === "하노이" ||
+                                                region === "다낭") && (
                                                 <label className="group flex items-center gap-3 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl cursor-pointer transition-all active:scale-95 shadow-lg backdrop-blur-sm">
                                                     <div className="relative flex items-center justify-center">
                                                         <input
