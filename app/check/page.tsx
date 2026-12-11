@@ -53,7 +53,7 @@ export default function CheckPage() {
             case "나트랑":
                 return getStepCXR(productMode, region, result);
             case "다낭":
-                return getStepDAD(productMode, region, result);
+                return getStepDAD(productMode, region, result, isVip);
             case "푸꾸옥":
                 return getStepPQC(productMode, region, result);
             case "하노이":
