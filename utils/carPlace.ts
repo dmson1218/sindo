@@ -1,30 +1,37 @@
 import type { CarPlace } from "./car";
 
-export function findCarPlace(query: string): Promise<CarPlace | null> {
-    return new Promise((resolve) => {
-        const service = new google.maps.places.PlacesService(document.createElement("div"));
-        const ok = google.maps.places.PlacesServiceStatus.OK;
-        const timeout = setTimeout(() => resolve(null), 8000);
-        const finish = (place: CarPlace | null) => {
-            clearTimeout(timeout);
-            resolve(place);
-        };
+type PlaceFields = Pick<google.maps.places.Place, "displayName" | "formattedAddress" | "googleMapsURI">;
+type TextSearch = (
+    request: google.maps.places.SearchByTextRequest,
+) => Promise<{ places: PlaceFields[] }>;
 
-        service.findPlaceFromQuery({ query, fields: ["place_id"] }, (matches, status) => {
-            const placeId = matches?.[0]?.place_id;
-            if (status !== ok || !placeId) return finish(null);
-
-            service.getDetails(
-                { placeId, fields: ["name", "formatted_address", "url"] },
-                (place, detailStatus) => {
-                    if (detailStatus !== ok || !place?.name || !place.url) return finish(null);
-                    finish({
-                        name: place.name,
-                        url: place.url,
-                        address: place.formatted_address || query,
-                    });
-                },
-            );
-        });
+export async function findCarPlace(
+    query: string,
+    search: TextSearch = request => google.maps.places.Place.searchByText(request),
+): Promise<CarPlace | null> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<null>(resolve => {
+        timer = setTimeout(() => resolve(null), 8000);
     });
+
+    try {
+        const response = await Promise.race([
+            search({
+                textQuery: query,
+                fields: ["displayName", "formattedAddress", "googleMapsURI"],
+                maxResultCount: 1,
+            }),
+            timeout,
+        ]);
+        const place = response?.places[0];
+        if (!place?.displayName || !place.googleMapsURI) return null;
+
+        return {
+            name: place.displayName,
+            address: place.formattedAddress || query,
+            url: place.googleMapsURI,
+        };
+    } finally {
+        clearTimeout(timer);
+    }
 }
