@@ -16,7 +16,7 @@ const libraries: "places"[] = ["places"];
 
 export default function TaipeiCarPage() {
     const { isLoaded } = useJsApiLoader({
-        googleMapsApiKey: "AIzaSyAlVrGY1wPyEp8OBj9CkYhXVexlezY5LEg",
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "",
         libraries,
     });
 

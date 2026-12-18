@@ -7,7 +7,7 @@ import { ZONE_1_COORDS, ZONE_2_COORDS } from "../../constants/zones2";
 
 export default function MapPage() {
     // 구글 클라우드 콘솔에서 발급받은 API 키를 입력하세요.
-    const GOOGLE_MAPS_API_KEY = "AIzaSyAlVrGY1wPyEp8OBj9CkYhXVexlezY5LEg";
+    const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
 
     return (
         <div style={{ width: "100%", height: "1500px", borderRadius: "20px", overflow: "hidden" }}>
