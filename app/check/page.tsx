@@ -20,7 +20,7 @@ export default function CheckPage() {
     const [step, setStep] = useState(0);
     const [showTopButton, setShowTopButton] = useState(false);
 
-    const { result, loading, analyze } = useCheck();
+    const { result, loading, analyze } = useCheck(region, productMode);
 
     useEffect(() => {
         const handleShowButton = () => {
@@ -72,6 +72,11 @@ export default function CheckPage() {
 
     const copyForSheet = async () => {
         if (!result) return;
+
+        if (result.birthWarning) {
+            alert(result.birthWarning);
+            return;
+        }
 
         let rows;
         if (productMode === "입국") {
@@ -376,21 +381,28 @@ export default function CheckPage() {
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-6">
-                                        {(!result.isTimeMatch || result.isMidnight) && (
+                                        {(result.flightWarning || result.birthWarning || result.isMidnight) && (
                                             <div className="bg-red-50 p-8 rounded-3xl border border-red-100">
                                                 <h3 className="font-black text-red-600 mb-6 uppercase tracking-widest text-xs flex items-center gap-2">
                                                     <span className="w-1.5 h-4 bg-red-500 rounded-full animate-pulse"></span>{" "}
                                                     Warnings
                                                 </h3>
                                                 <div className="space-y-3">
-                                                    {!result.isTimeMatch && (
+                                                    {result.flightWarning && (
                                                         <div className="p-5 bg-white rounded-2xl shadow-sm border border-red-200">
                                                             <p className="font-bold text-red-600 text-sm flex items-center gap-2">
-                                                                ⚠️ 항공 정보 불일치
+                                                                ⚠️ 항공 정보 확인
                                                             </p>
                                                             <p className="text-[12px] text-red-500 mt-1">
-                                                                저장된 정보와 다릅니다. 반드시
-                                                                재확인하세요.
+                                                                {result.flightWarning}
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                                    {result.birthWarning && (
+                                                        <div className="p-5 bg-white rounded-2xl shadow-sm border border-red-200">
+                                                            <p className="font-bold text-red-600 text-sm">⚠️ 생년월일 확인</p>
+                                                            <p className="text-[12px] text-red-500 mt-1">
+                                                                {result.birthWarning}
                                                             </p>
                                                         </div>
                                                     )}

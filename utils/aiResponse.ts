@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { birth, compareBirths } from "../server/birthSource";
+import { formatBirth } from "./birth";
+import { todayInVietnam } from "./vietnamDate";
 import type { ParsedData } from "../types/check";
 import type { CarResult } from "./car";
 
@@ -10,24 +13,12 @@ const schedule = z.object({
 const text = z.string().trim().regex(/^[^\t\r\n]*$/);
 const optionalText = text.nullish().transform(value => value ?? "");
 
-const birth = z.string().trim()
-    .regex(/^(?:\d{2}|\d{4})([-./]?)\d{2}\1\d{2}$/)
-    .transform(value => {
-        const digits = value.replace(/[-./]/g, "");
-        const year = digits.slice(0, -4);
-        // 기존 두 자리 연도 기준을 유지한다.
-        const yyyy = year.length === 4 ? year : (Number(year) > 30 ? "19" : "20") + year;
-        return `${yyyy}-${digits.slice(-4, -2)}-${digits.slice(-2)}`;
-    })
-    .pipe(z.iso.date())
-    .transform(value => value.split("-").reverse().join("-"));
-
 function displayDate(date: Date): string {
     const days = ["일", "월", "화", "수", "목", "금", "토"];
     return `${date.getUTCMonth() + 1}/${date.getUTCDate()} (${days[date.getUTCDay()]})`;
 }
 
-export const checkResponse = schedule.extend({
+const reservation = schedule.extend({
     flightNum: flight,
     bookerName: optionalText,
     passengers: z.array(z.object({
@@ -35,12 +26,16 @@ export const checkResponse = schedule.extend({
         birth,
         kor: optionalText,
     })).min(1),
-}).transform((data): ParsedData => {
+});
+
+function parseReservation(data: z.output<typeof reservation>, message?: string): ParsedData {
     const { fullDate, arrivalTime, flightNum, passengers } = data;
     // 현지 시각을 서버 시간대로 변환하지 않고 달력 기준으로 두 시간을 뺀다.
     const arrival = new Date(`${fullDate}T${arrivalTime}:00Z`);
     const meeting = new Date(arrival.getTime() - 2 * 60 * 60 * 1000);
     const count = passengers.length;
+    const today = todayInVietnam();
+    const issues = message === undefined ? [] : compareBirths(message, passengers, fullDate);
     return {
         fullDate, arrivalTime, flightNum,
         arrivalDate: displayDate(arrival),
@@ -48,10 +43,21 @@ export const checkResponse = schedule.extend({
         meetingTime: meeting.toISOString().slice(11, 16),
         bookerName: data.bookerName || passengers[0].name,
         passengerCount: count,
-        passengers: passengers.map(({ name, birth }) => ({ name, birth })),
+        passengers: passengers.map(({ name, birth }, index) => {
+            const formatted = formatBirth(birth, today, fullDate);
+            const issue = issues[index];
+            if (formatted.birthIssue || !issue) return { name, ...formatted };
+            return { name, birth: formatted.birth, birthIssue: issue };
+        }),
         passengerDisplay: `${count}명 (${passengers[0].kor || "고객"}님${count > 1 ? ` 외 ${count - 1}명` : ""})`,
     };
-});
+}
+
+export const checkResponse = reservation.transform(data => parseReservation(data));
+
+export function checkResponseFor(message: string) {
+    return reservation.transform(data => parseReservation(data, message));
+}
 
 export const carResponse = schedule.extend({
     // 샌딩 예약은 항공편이 없을 수 있다.
