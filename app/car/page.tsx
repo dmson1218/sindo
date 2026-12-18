@@ -7,14 +7,21 @@ import { getStepPQC } from "@/constants/car/pqc";
 import { getStepSGN } from "@/constants/car/sgn";
 import { getStepTPE } from "@/constants/car/tpe";
 import { copyToClipboard } from "@/utils/clipboard";
-import { parseCarResult, formatCarRow, type CarResult } from "@/utils/car";
+import { useJsApiLoader } from "@react-google-maps/api";
+import { findCarPlace } from "@/utils/carPlace";
+import { resolveCarPlace, parseCarResult, formatCarRow, type CarResult } from "@/utils/car";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+const libraries: "places"[] = ["places"];
+const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
+
 export default function TaipeiCarPage() {
+    const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: mapsKey, libraries });
     const [rawInput, setRawInput] = useState("");
     const [result, setResult] = useState<CarResult | null>(null);
+    const googlePlace = result?.place;
     const [region, setRegion] = useState("나트랑");
     const [loading, setLoading] = useState(false);
     const [showTopButton, setShowTopButton] = useState(false);
@@ -112,7 +119,8 @@ export default function TaipeiCarPage() {
             });
 
             if (!res.ok) throw new Error("차량 분석 실패");
-            setResult(parseCarResult(await res.json()));
+            const booking = parseCarResult(await res.json());
+            setResult(isLoaded && mapsKey ? await resolveCarPlace(booking, findCarPlace) : booking);
         } catch {
             alert("데이터 분석 중 오류가 발생했습니다.");
         } finally {
@@ -217,7 +225,7 @@ export default function TaipeiCarPage() {
 
                         <button
                             onClick={handleAnalyze}
-                            disabled={loading}
+                            disabled={loading || (!!mapsKey && !isLoaded && !loadError)}
                             className={`w-full h-16 text-white disabled:bg-gray-300 rounded-2xl font-bold text-lg transition-all shadow-lg ${
                                 theme === "blue"
                                     ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100"
@@ -352,14 +360,63 @@ export default function TaipeiCarPage() {
                                             </div>
                                         )}
 
-                                        <div className="bg-white text-slate-900 p-6 rounded-2xl shadow-lg border border-blue-100">
-                                            <p className="text-xs font-bold text-slate-500 mb-1">
-                                                {carMode === "픽업" ? "도착장소" : "미팅장소"}
-                                            </p>
-                                            <h4 className="text-xl font-black leading-tight">
-                                                {result?.dropoffLocation}
-                                            </h4>
-                                        </div>
+                                        {googlePlace ? (
+                                            <div className="bg-white text-slate-900 p-6 rounded-2xl shadow-lg border border-blue-100 animate-in slide-in-from-top-4">
+                                                <div className="flex justify-between items-start md:mb-2 flex-col md:flex-row gap-4">
+                                                    <div>
+                                                        <p
+                                                            className={`text-[10px] font-black uppercase tracking-widest md:mb-1 ${
+                                                                theme === "blue"
+                                                                    ? "text-blue-500"
+                                                                    : "text-purple-500"
+                                                            }`}
+                                                        >
+                                                            Google Maps
+                                                        </p>
+
+                                                        <div
+                                                            className="cursor-pointer hover:underline"
+                                                            onClick={() =>
+                                                                window.open(
+                                                                    googlePlace.url,
+                                                                    "_blank",
+                                                                )
+                                                            }
+                                                        >
+                                                            <h4 className="text-xl font-black leading-tight">
+                                                                {googlePlace.name}
+                                                            </h4>
+
+                                                            <p className="text-xs text-slate-400 mt-1">
+                                                                {googlePlace.address}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <button
+                                                        onClick={() =>
+                                                            copyToClipboard(googlePlace.url)
+                                                        }
+                                                        className={`w-full md:w-auto text-white px-4 py-2 rounded-xl text-xs font-black transition-all active:scale-95 ${
+                                                            theme === "blue"
+                                                                ? "bg-blue-600 hover:bg-blue-700"
+                                                                : "bg-purple-600 hover:bg-purple-700"
+                                                        }`}
+                                                    >
+                                                        링크 복사
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="bg-white text-slate-900 p-6 rounded-2xl shadow-lg border border-blue-100">
+                                                <p className="text-xs font-bold text-slate-500 mb-1">
+                                                    {carMode === "픽업" ? "도착장소" : "미팅장소"} · 예약 내용 (지도 미확인)
+                                                </p>
+                                                <h4 className="text-xl font-black leading-tight">
+                                                    {result?.dropoffLocation}
+                                                </h4>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 

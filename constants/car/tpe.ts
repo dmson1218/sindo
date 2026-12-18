@@ -1,4 +1,4 @@
-import type { CarResult } from "../../utils/car";
+import { pickupDestination, type CarResult } from "../../utils/car";
 
 interface CarSection {
     title: string;
@@ -22,7 +22,7 @@ export const getStepTPE = (
             },
             {
                 title: "확정 정보",
-                content: `[공항 픽업 확정 안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n도착일자 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n미팅장소 : 타오위안 공항 (${terminal}) 터미널 입국장\n도착장소 : ${result.dropoffLocation}\n\n* 타오위안 입국장 출구 우측으로 나오시면 기사님이 (대표자 한글명) 미팅보드 들고 대기합니다. 성함 말씀하신 후 서비스 이용 부탁드립니다.`,
+                content: `[공항 픽업 확정 안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n도착일자 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n미팅장소 : 타오위안 공항 (${terminal}) 터미널 입국장\n도착장소 : ${pickupDestination(result)}\n\n* 타오위안 입국장 출구 우측으로 나오시면 기사님이 (대표자 한글명) 미팅보드 들고 대기합니다. 성함 말씀하신 후 서비스 이용 부탁드립니다.`,
                 type: "text",
             },
             { title: "사진 1", content: "/car/tpe_p_1.png", type: "image" },

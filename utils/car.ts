@@ -1,4 +1,11 @@
+export interface CarPlace {
+    name: string;
+    address: string;
+    url: string;
+}
+
 export interface CarResult {
+    place?: CarPlace;
     bookerName: string;
     bookerEngName: string;
     passengerCount: number;
@@ -13,7 +20,29 @@ export interface CarResult {
 
 const missingLocation = "장소 확인 필요";
 
-export function meetingPoint(location: string): string {
+export async function resolveCarPlace(
+    result: CarResult,
+    lookup: (query: string) => Promise<CarPlace | null>,
+): Promise<CarResult> {
+    if (result.dropoffLocation === missingLocation) return result;
+    try {
+        const place = await lookup(result.dropoffLocation);
+        return place ? { ...result, place } : result;
+    } catch {
+        return result;
+    }
+}
+
+function locationName(result: CarResult): string {
+    return result.place?.name || result.dropoffLocation;
+}
+
+export function pickupDestination(result: CarResult): string {
+    return result.place ? `${result.place.name}\n( ${result.place.url} )` : result.dropoffLocation;
+}
+
+export function meetingPoint(result: CarResult): string {
+    const location = locationName(result);
     return location === missingLocation ? missingLocation : location + " 숙소 앞";
 }
 
@@ -51,6 +80,7 @@ export function formatCarRow(
     carType: string,
 ): string {
     const airport = region + " 국제 공항";
+    const location = locationName(result);
     const pickup = mode === "픽업";
     return [
         result.fullDate,
@@ -61,7 +91,7 @@ export function formatCarRow(
         pickup ? result.flightNum : "-",
         result.bookerEngName,
         result.passengerCount,
-        pickup ? airport : result.dropoffLocation,
-        pickup ? result.dropoffLocation : airport,
+        pickup ? airport : location,
+        pickup ? location : airport,
     ].join("\t");
 }

@@ -6,7 +6,7 @@ import { getStepHAN } from "../constants/car/han";
 import { getStepPQC } from "../constants/car/pqc";
 import { getStepSGN } from "../constants/car/sgn";
 import { getStepTPE } from "../constants/car/tpe";
-import { formatCarRow, parseCarResult } from "../utils/car";
+import { formatCarRow, parseCarResult, resolveCarPlace } from "../utils/car";
 
 const booking = {
     fullDate: "2030-01-01", arrivalDate: "1/1", arrivalTime: "09:00",
@@ -44,4 +44,33 @@ test("장소 누락과 잘못된 분석 결과 처리", () => {
     assert.ok(notice.some(s => s.content.includes("미팅장소 : 장소 확인 필요\n")));
     assert.throws(() => parseCarResult({ ...booking, dropoffLocation: {} }));
     assert.throws(() => parseCarResult({ error: "실패" }));
+});
+
+test("장소 검색 결과를 픽업 링크, 샌딩 미팅장소와 시트에 적용", async () => {
+    const place = { name: "가상리조트", address: "테스트로 1", url: "https://example.com/test-place" };
+    const resolved = await resolveCarPlace(result, async query => {
+        assert.equal(query, "가상호텔 테스트로 1");
+        return place;
+    });
+    assert.deepEqual(resolved.place, place);
+    assert.equal(resolved.dropoffLocation, result.dropoffLocation);
+    for (const steps of [getStepCXR, getStepSGN, getStepDAD, getStepHAN, getStepPQC, getStepTPE]) {
+        const pickup = steps("픽업", "테스트", resolved, "SUV", "1");
+        assert.ok(pickup.some(s => s.content.includes("도착장소 : 가상리조트\n( https://example.com/test-place )")));
+        if (steps !== getStepTPE) {
+            const sending = steps("샌딩", "테스트", resolved, "SUV");
+            assert.ok(sending.some(s => s.content.includes("미팅장소 : 가상리조트 숙소 앞")));
+        }
+    }
+    assert.equal(formatCarRow(resolved, "다낭", "픽업", "SUV").split("\t")[9], place.name);
+    assert.equal(formatCarRow(resolved, "다낭", "샌딩", "SUV").split("\t")[8], place.name);
+});
+
+test("검색 실패 시 예약 장소 유지 및 주소 누락 시 검색 생략", async () => {
+    assert.equal(await resolveCarPlace(result, async () => null), result);
+    assert.equal(await resolveCarPlace(result, async () => { throw new Error("조회 실패"); }), result);
+    const empty = parseCarResult({ ...booking, dropoffLocation: "" });
+    let called = false;
+    await resolveCarPlace(empty, async () => { called = true; return null; });
+    assert.equal(called, false);
 });
