@@ -1,3 +1,4 @@
+import { findCarPlace } from "../utils/carPlace";
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { getStepCXR } from "../constants/car/cxr";
@@ -73,4 +74,34 @@ test("검색 실패 시 예약 장소 유지 및 주소 누락 시 검색 생략
     let called = false;
     await resolveCarPlace(empty, async () => { called = true; return null; });
     assert.equal(called, false);
+});
+
+test("Places 텍스트 검색 한 번으로 장소명과 주소, 지도 링크 조회", async () => {
+    const place = await findCarPlace(result.dropoffLocation, async request => {
+        assert.deepEqual(request, {
+            textQuery: result.dropoffLocation,
+            fields: ["displayName", "formattedAddress", "googleMapsURI"],
+            maxResultCount: 1,
+        });
+        return { places: [{
+            displayName: "가상호텔",
+            formattedAddress: "테스트로 1",
+            googleMapsURI: "https://example.com/place",
+        }] };
+    });
+    assert.deepEqual(place, {
+        name: "가상호텔",
+        address: "테스트로 1",
+        url: "https://example.com/place",
+    });
+});
+
+test("Places 결과가 없거나 불완전하면 예약 장소 유지", async () => {
+    const query = result.dropoffLocation;
+    assert.equal(await findCarPlace(query, async () => ({ places: [] })), null);
+    assert.equal(await findCarPlace(query, async () => ({ places: [{ displayName: "가상호텔" }] })), null);
+    const place = await findCarPlace(query, async () => ({
+        places: [{ displayName: "가상호텔", googleMapsURI: "https://example.com/place" }],
+    }));
+    assert.equal(place?.address, query);
 });
