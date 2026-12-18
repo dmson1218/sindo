@@ -6,12 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsc --target es2020 --module commonjs --strict --skipLibCheck --outDir node_modules/.cache/sindo-tests tests/car.test.ts && node --test node_modules/.cache/sindo-tests/tests/car.test.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@react-google-maps/api": "^2.20.8",
-    "@vis.gl/react-google-maps": "^1.7.1",
     "lucide-react": "^0.577.0",
     "next": "16.1.6",
     "react": "19.2.3",

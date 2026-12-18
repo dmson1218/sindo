@@ -8,38 +8,20 @@ import { getStepSGN } from "@/constants/car/sgn";
 import { getStepTPE } from "@/constants/car/tpe";
 import { copyToClipboard } from "@/utils/clipboard";
 import { useJsApiLoader } from "@react-google-maps/api";
+import { findCarPlace } from "@/utils/carPlace";
+import { resolveCarPlace, parseCarResult, formatCarRow, type CarResult } from "@/utils/car";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 const libraries: "places"[] = ["places"];
+const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
 
 export default function TaipeiCarPage() {
-    const { isLoaded } = useJsApiLoader({
-        googleMapsApiKey: "AIzaSyAlVrGY1wPyEp8OBj9CkYhXVexlezY5LEg",
-        libraries,
-    });
-
+    const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: mapsKey, libraries });
     const [rawInput, setRawInput] = useState("");
-    const [result, setResult] = useState<{
-        bookerName: string;
-        bookerEngName: string;
-        passengerCount: number;
-        passengerDisplay: string;
-        arrivalDate: string;
-        arrivalTime: string;
-        flightNum: string;
-        luggageInfo: string;
-        dropoffLocation: string;
-        fullDate: string;
-    } | null>(null);
-
-    const [googlePlace, setGooglePlace] = useState<{
-        url: string;
-        address: string;
-        name: string;
-    } | null>(null);
-
+    const [result, setResult] = useState<CarResult | null>(null);
+    const googlePlace = result?.place;
     const [region, setRegion] = useState("나트랑");
     const [loading, setLoading] = useState(false);
     const [showTopButton, setShowTopButton] = useState(false);
@@ -75,64 +57,21 @@ export default function TaipeiCarPage() {
 
         switch (region) {
             case "나트랑":
-                return getStepCXR(
-                    carMode,
-                    region,
-                    result,
-                    carType,
-                    googlePlace?.name,
-                    googlePlace?.url,
-                );
+                return getStepCXR(carMode, region, result, carType);
             case "호치민":
-                return getStepSGN(
-                    carMode,
-                    region,
-                    result,
-                    carType,
-                    googlePlace?.name,
-                    googlePlace?.url,
-                );
+                return getStepSGN(carMode, region, result, carType);
             case "다낭":
-                return getStepDAD(
-                    carMode,
-                    region,
-                    result,
-                    carType,
-                    googlePlace?.name,
-                    googlePlace?.url,
-                );
+                return getStepDAD(carMode, region, result, carType);
             case "하노이":
-                return getStepHAN(
-                    carMode,
-                    region,
-                    result,
-                    carType,
-                    googlePlace?.name,
-                    googlePlace?.url,
-                );
+                return getStepHAN(carMode, region, result, carType);
             case "푸꾸옥":
-                return getStepPQC(
-                    carMode,
-                    region,
-                    result,
-                    carType,
-                    googlePlace?.name,
-                    googlePlace?.url,
-                );
+                return getStepPQC(carMode, region, result, carType);
             case "대만":
-                return getStepTPE(
-                    carMode,
-                    region,
-                    result,
-                    carType,
-                    terminal,
-                    googlePlace?.name,
-                    googlePlace?.url,
-                );
+                return getStepTPE(carMode, region, result, carType, terminal);
             default:
                 return [];
         }
-    }, [result, carMode, region, carType, terminal, googlePlace?.name, googlePlace?.url]);
+    }, [result, carMode, region, carType, terminal]);
 
     const handleAction = async (index: number) => {
         const item = sections[index];
@@ -165,7 +104,8 @@ export default function TaipeiCarPage() {
         if (!rawInput.trim()) return;
 
         setLoading(true);
-        setGooglePlace(null);
+        setResult(null);
+        setStep(0);
 
         try {
             const res = await fetch("/api/car", {
@@ -178,87 +118,20 @@ export default function TaipeiCarPage() {
                 }),
             });
 
-            const data = await res.json();
-
-            setResult(data);
-
-            if (isLoaded && data.dropoffLocation) {
-                findPlaceOnGoogle(data.dropoffLocation);
-            }
-        } catch (error) {
-            console.error("분석 오류:", error);
+            if (!res.ok) throw new Error("차량 분석 실패");
+            const booking = parseCarResult(await res.json());
+            setResult(isLoaded && mapsKey ? await resolveCarPlace(booking, findCarPlace) : booking);
+        } catch {
             alert("데이터 분석 중 오류가 발생했습니다.");
-        }
-    };
-
-    const findPlaceOnGoogle = (addressText: string) => {
-        const service = new google.maps.places.PlacesService(document.createElement("div"));
-
-        const searchRequest = {
-            query: addressText,
-            fields: ["name", "place_id", "formatted_address"],
-        };
-
-        service.findPlaceFromQuery(searchRequest, (results, status) => {
-            if (status === google.maps.places.PlacesServiceStatus.OK && results && results[0]) {
-                const placeId = results[0].place_id;
-
-                if (!placeId) return;
-
-                const detailRequest = {
-                    placeId,
-                    fields: ["name", "formatted_address", "url"],
-                };
-
-                service.getDetails(detailRequest, (place, detailStatus) => {
-                    if (detailStatus === google.maps.places.PlacesServiceStatus.OK && place) {
-                        setGooglePlace({
-                            name: place.name || "",
-                            url: place.url || "",
-                            address: place.formatted_address || "",
-                        });
-                    }
-                });
-            }
-
+        } finally {
             setLoading(false);
-        });
+        }
     };
 
     const copyForSheet = async () => {
         if (!result) return;
 
-        let rows;
-        if (carMode === "픽업") {
-            rows = [
-                result.fullDate,
-                result.bookerName,
-                region + " 픽업",
-                carType === "승용차" ? "4S" : carType === "SUV" ? "7S" : "16S",
-                result.arrivalTime,
-                result.flightNum,
-                result.bookerEngName,
-                result.passengerCount,
-                region + " 국제 공항",
-                googlePlace?.name,
-            ].join("\t");
-        } else if (carMode === "샌딩") {
-            rows = [
-                result.fullDate,
-                result.bookerName,
-                region + " 샌딩",
-                carType === "승용차" ? "4S" : carType === "SUV" ? "7S" : "16S",
-                result.arrivalTime,
-                "-",
-                result.bookerEngName,
-                result.passengerCount,
-                googlePlace?.name,
-                region + " 국제 공항",
-            ].join("\t");
-        } else {
-            rows = "";
-        }
-
+        const rows = formatCarRow(result, region, carMode, carType);
         const success = await copyToClipboard(rows);
         if (success) {
             alert(`차량 시트 양식으로 복사되었습니다.`);
@@ -352,7 +225,7 @@ export default function TaipeiCarPage() {
 
                         <button
                             onClick={handleAnalyze}
-                            disabled={loading || !isLoaded}
+                            disabled={loading || (!!mapsKey && !isLoaded && !loadError)}
                             className={`w-full h-16 text-white disabled:bg-gray-300 rounded-2xl font-bold text-lg transition-all shadow-lg ${
                                 theme === "blue"
                                     ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100"
@@ -487,7 +360,7 @@ export default function TaipeiCarPage() {
                                             </div>
                                         )}
 
-                                        {googlePlace && (
+                                        {googlePlace ? (
                                             <div className="bg-white text-slate-900 p-6 rounded-2xl shadow-lg border border-blue-100 animate-in slide-in-from-top-4">
                                                 <div className="flex justify-between items-start md:mb-2 flex-col md:flex-row gap-4">
                                                     <div>
@@ -498,7 +371,7 @@ export default function TaipeiCarPage() {
                                                                     : "text-purple-500"
                                                             }`}
                                                         >
-                                                            Google Maps Verified
+                                                            Google Maps
                                                         </p>
 
                                                         <div
@@ -533,6 +406,15 @@ export default function TaipeiCarPage() {
                                                         링크 복사
                                                     </button>
                                                 </div>
+                                            </div>
+                                        ) : (
+                                            <div className="bg-white text-slate-900 p-6 rounded-2xl shadow-lg border border-blue-100">
+                                                <p className="text-xs font-bold text-slate-500 mb-1">
+                                                    {carMode === "픽업" ? "도착장소" : "미팅장소"} · 예약 내용 (지도 미확인)
+                                                </p>
+                                                <h4 className="text-xl font-black leading-tight">
+                                                    {result?.dropoffLocation}
+                                                </h4>
                                             </div>
                                         )}
                                     </div>
