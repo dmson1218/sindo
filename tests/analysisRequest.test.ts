@@ -1,0 +1,43 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { readAnalysisRequest } from "../server/analysisRequest";
+
+function request(body: BodyInit | null, headers: Record<string, string> = {}) {
+    return new Request("https://example.test/api/check", {
+        method: "POST",
+        headers: { "content-type": "application/json; charset=utf-8", ...headers },
+        body,
+    });
+}
+
+async function rejected(req: Request, status: number) {
+    const result = await readAnalysisRequest(req);
+    assert.ok(result instanceof Response);
+    assert.equal(result.status, status);
+    assert.equal(result.headers.get("cache-control"), "no-store");
+    assert.ok(!(await result.text()).includes("가상예약자"));
+}
+
+test("앞뒤 공백만 제거하고 여러 줄 메시지를 유지", async () => {
+    const message = "가상예약자\n픽업 2명";
+    assert.equal(await readAnalysisRequest(request(JSON.stringify({ message: " " + message + " " }))), message);
+});
+
+test("누락, 공백, 잘못된 JSON 및 추가 필드를 거부", async () => {
+    for (const body of [null, "", "{", "null", "[]", "{}", '{"message":null}', '{"message":1}',
+        '{"message":"   "}', '{"message":["가상예약자"]}', '{"message":"가상예약자","role":"admin"}']) {
+        await rejected(request(body), 400);
+    }
+    await rejected(request(new Uint8Array([0xff])), 400);
+    await rejected(request("{}", { "content-type": "text/plain" }), 415);
+});
+
+test("메시지 글자 수와 실제 본문 바이트 수를 각각 제한", async () => {
+    const message = "가".repeat(8000);
+    assert.equal(await readAnalysisRequest(request(JSON.stringify({ message }))), message);
+    await rejected(request(JSON.stringify({ message: message + "나" })), 400);
+    await rejected(request("{}", { "content-length": "32769" }), 413);
+    const oversized = " ".repeat(32768) + '{"message":"가상예약자"}';
+    await rejected(request(oversized), 413);
+    await rejected(request(oversized, { "content-length": "2" }), 413);
+});

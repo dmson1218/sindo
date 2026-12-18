@@ -1,10 +1,13 @@
+import type { NextRequest } from "next/server";
+import { guardAnalysis } from "@/server/analysisAccess";
 import { carResponse, validatedResponse } from "@/utils/aiResponse";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-export async function POST(req: Request) {
-    const { message } = await req.json();
+export async function POST(req: NextRequest) {
+    const message = await guardAnalysis(req);
+    if (message instanceof Response) return message;
 
     const now = new Date();
     const days = ["일", "월", "화", "수", "목", "금", "토"];

@@ -1,3 +1,4 @@
+import { analysisError } from "@/utils/analysisError";
 import { FlightSchedule } from "@/constants/flights";
 import { CheckResult, ParsedData } from "@/types/check";
 import { useState } from "react";
@@ -33,9 +34,13 @@ export function useCheck() {
         try {
             const response = await fetch("/api/check", {
                 method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ message: rawInput }),
             });
-            if (!response.ok) throw new Error("예약 분석 실패");
+            if (!response.ok) {
+                alert(analysisError(response.status) ?? "분석 중 오류 발생");
+                return null;
+            }
             const data: ParsedData = await response.json();
             const validity = checkFlightValidity(data.flightNum, data.arrivalTime, data.fullDate);
             const hour = parseInt(data.arrivalTime.split(":")[0]);
