@@ -1,4 +1,4 @@
-import { ParsedData } from "@/types/check";
+import { checkResponse, validatedResponse } from "@/utils/aiResponse";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -38,53 +38,8 @@ export async function POST(req: Request) {
     const prompt = `메시지: "${message}" 
     반드시 이 구조의 JSON으로 응답: {"fullDate": "string", "flightNum": "string", "arrivalTime": "string", "passengers": [{"name": "string", "birth": "string", "kor": "string"}], "bookerName": "string"}`;
 
-    const result = await model.generateContent(prompt);
-    const rawData = JSON.parse(result.response.text());
-
-    const processedPassengers = rawData.passengers.map((p: { name: string; birth: string }) => {
-        let birth = p.birth.replace(/[^0-9]/g, "");
-
-        if (birth.length === 6) {
-            const yy = birth.substring(0, 2);
-            const mm = birth.substring(2, 4);
-            const dd = birth.substring(4, 6);
-            const year = parseInt(yy) > 30 ? `19${yy}` : `20${yy}`;
-            birth = `${dd}-${mm}-${year}`;
-        } else if (birth.length === 8) {
-            const yyyy = birth.substring(0, 4);
-            const mm = birth.substring(4, 6);
-            const dd = birth.substring(6, 8);
-            birth = `${dd}-${mm}-${yyyy}`;
-        }
-
-        return {
-            name: p.name.trim().toUpperCase(),
-            birth: birth,
-        };
+    return validatedResponse(checkResponse, async () => {
+        const result = await model.generateContent(prompt);
+        return result.response.text();
     });
-
-    const [arrHour, arrMin] = rawData.arrivalTime.split(":").map(Number);
-    const meetingDateObj = new Date(rawData.fullDate);
-    meetingDateObj.setHours(arrHour - 2, arrMin); // 2시간 전 설정 (자동으로 전날 보정됨)
-
-    const meetingDate = `${meetingDateObj.getMonth() + 1}/${meetingDateObj.getDate()} (${days[meetingDateObj.getDay()]})`;
-    const meetingTime = meetingDateObj.toTimeString().substring(0, 5); // HH:mm 형식
-
-    const dateObj = new Date(rawData.fullDate);
-    const arrivalDate = `${dateObj.getMonth() + 1}/${dateObj.getDate()} (${days[dateObj.getDay()]})`;
-
-    const finalData: ParsedData = {
-        arrivalDate,
-        fullDate: rawData.fullDate,
-        flightNum: rawData.flightNum,
-        arrivalTime: rawData.arrivalTime,
-        meetingDate: meetingDate,
-        meetingTime: meetingTime,
-        bookerName: rawData.bookerName || processedPassengers[0]?.name || "예약자",
-        passengerCount: processedPassengers.length,
-        passengers: processedPassengers,
-        passengerDisplay: `${processedPassengers.length}명 (${rawData.passengers[0]?.kor || "고객"}님${processedPassengers.length > 1 ? ` 외 ${processedPassengers.length - 1}명` : ""})`,
-    };
-
-    return Response.json(finalData);
 }
