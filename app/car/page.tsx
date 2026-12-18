@@ -1,5 +1,6 @@
 "use client";
 
+import { analysisError } from "@/utils/analysisError";
 import { getStepCXR } from "@/constants/car/cxr";
 import { getStepDAD } from "@/constants/car/dad";
 import { getStepHAN } from "@/constants/car/han";
@@ -118,7 +119,10 @@ export default function TaipeiCarPage() {
                 }),
             });
 
-            if (!res.ok) throw new Error("차량 분석 실패");
+            if (!res.ok) {
+                alert(analysisError(res.status) ?? "데이터 분석 중 오류가 발생했습니다.");
+                return;
+            }
             const booking = parseCarResult(await res.json());
             setResult(isLoaded && mapsKey ? await resolveCarPlace(booking, findCarPlace) : booking);
         } catch {

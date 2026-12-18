@@ -77,9 +77,11 @@ export async function validatedResponse(
     try {
         const raw: unknown = JSON.parse(await generate());
         const result = schema.safeParse(raw);
-        if (result.success) return Response.json(result.data);
+        if (result.success) {
+            return Response.json(result.data, { headers: { "Cache-Control": "no-store" } });
+        }
     } catch {
         // SDK 및 파싱 오류에는 예약 원문이나 인증 정보가 포함될 수 있다.
     }
-    return Response.json({ error: "분석 실패" }, { status: 502 });
+    return Response.json({ error: "분석 실패" }, { status: 502, headers: { "Cache-Control": "no-store" } });
 }
