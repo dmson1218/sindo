@@ -1,6 +1,7 @@
 export interface Passenger {
     name: string;
     birth: string;
+    birthIssue?: "ambiguous" | "future" | "afterTravel" | "sourceMismatch" | "sourceUnclear";
     kor?: string;
 }
 
@@ -19,8 +20,8 @@ export interface ParsedData {
 }
 
 export interface CheckResult extends ParsedData {
-    isFlightMatch: boolean;
-    isTimeMatch: boolean;
+    flightWarning: string | null;
+    birthWarning: string | null;
     isMidnight: boolean;
 }
 
