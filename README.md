@@ -2,9 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in `.env.local` before starting the development server. Set the same variable in your deployment environment before building. This key is visible in the browser, so restrict it to the allowed websites and required Google Maps APIs.
-
-Run the development server:
+First, run the development server:
 
 ```bash
 npm run dev

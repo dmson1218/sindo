@@ -1,14 +1,4 @@
-// types/check 대신 차량용 전용 타입 인터페이스 정의 (또는 types/car에서 가져오기)
-interface CarResult {
-    bookerName: string;
-    passengerCount: number;
-    passengerDisplay: string;
-    arrivalDate: string;
-    arrivalTime: string;
-    flightNum: string;
-    luggageInfo: string;
-    dropoffLocation: string;
-}
+import { meetingPoint, type CarResult } from "../../utils/car";
 
 interface CarSection {
     title: string;
@@ -21,8 +11,6 @@ export const getStepDAD = (
     region: string,
     result: CarResult,
     carType: string,
-    googlePlaceName?: string,
-    googlePlaceURL?: string,
 ): CarSection[] => {
     if (mode === "픽업") {
         return [
@@ -34,7 +22,7 @@ export const getStepDAD = (
             { title: "사진 1", content: "/car/dad_p_1.png", type: "image" },
             {
                 title: "확정 정보",
-                content: `[다낭 공항픽업 확정안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n이용일자 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n미팅장소 : 다낭국제공항 입국장 Star Cafe 앞\n도착장소 : ${googlePlaceName}\n( ${googlePlaceURL} )`,
+                content: `[다낭 공항픽업 확정안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n이용일자 : ${result.arrivalDate}\n항공편명 : ${result.flightNum}, ${result.arrivalTime}\n미팅장소 : 다낭국제공항 입국장 Star Cafe 앞\n도착장소 : ${result.dropoffLocation}`,
                 type: "text",
             },
             {
@@ -61,7 +49,7 @@ export const getStepDAD = (
         },
         {
             title: "확정 정보",
-            content: `[ 다낭 공항 샌딩 확정안내 ]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n미팅시간 : ${result.arrivalDate}, ${result.arrivalTime}\n미팅장소 : ${googlePlaceName} 숙소 앞\n도착장소 : 다낭 국제공항\n\n* 요청하신 미팅 장소에서 기사님이 대기하고 있습니다. 차량 정보 확인 후 서비스 이용 해주시면 됩니다.`,
+            content: `[ 다낭 공항 샌딩 확정안내 ]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n미팅시간 : ${result.arrivalDate}, ${result.arrivalTime}\n미팅장소 : ${meetingPoint(result.dropoffLocation)}\n도착장소 : 다낭 국제공항\n\n* 요청하신 미팅 장소에서 기사님이 대기하고 있습니다. 차량 정보 확인 후 서비스 이용 해주시면 됩니다.`,
             type: "text",
         },
         {
