@@ -35,6 +35,7 @@ export function useCheck() {
                 method: "POST",
                 body: JSON.stringify({ message: rawInput }),
             });
+            if (!response.ok) throw new Error("예약 분석 실패");
             const data: ParsedData = await response.json();
             const validity = checkFlightValidity(data.flightNum, data.arrivalTime, data.fullDate);
             const hour = parseInt(data.arrivalTime.split(":")[0]);

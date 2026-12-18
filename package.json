@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc --target es2020 --module commonjs --strict --skipLibCheck --outDir node_modules/.cache/sindo-tests tests/car.test.ts && node --test node_modules/.cache/sindo-tests/tests/car.test.js"
+    "test": "tsc --target es2020 --module commonjs --strict --skipLibCheck --outDir node_modules/.cache/sindo-tests tests/*.test.ts && node --test node_modules/.cache/sindo-tests/tests/*.test.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -15,7 +15,8 @@
     "lucide-react": "^0.577.0",
     "next": "16.1.6",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

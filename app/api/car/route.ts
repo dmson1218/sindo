@@ -1,3 +1,4 @@
+import { carResponse, validatedResponse } from "@/utils/aiResponse";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -44,37 +45,11 @@ export async function POST(req: Request) {
       "bookerEngName": "string",
       "dropoffLocation": "string",
       "passengerCount": number,
-      "luggageInfo": "string",
+      "luggageInfo": "string"
     }`;
 
-    try {
+    return validatedResponse(carResponse, async () => {
         const result = await model.generateContent(prompt);
-        const rawData = JSON.parse(result.response.text());
-
-        // 날짜 객체 생성
-        const dateObj = new Date(rawData.fullDate);
-        const arrivalDate = `${dateObj.getMonth() + 1}/${dateObj.getDate()} (${days[dateObj.getDay()]})`;
-
-        // 미팅 시간 계산 (도착 2시간 전 등 기존 로직 유지 가능)
-        // 여기서는 타이베이 픽업 특성에 맞춰 필요한 데이터만 가공합니다.
-
-        const finalData = {
-            arrivalDate,
-            fullDate: rawData.fullDate,
-            flightNum: rawData.flightNum,
-            arrivalTime: rawData.arrivalTime,
-            bookerName: rawData.bookerName || "예약자",
-            bookerEngName: rawData.bookerEngName || "BOOKER",
-            dropoffLocation: rawData.dropoffLocation,
-            passengerCount: rawData.passengerCount,
-            luggageInfo: rawData.luggageInfo,
-            passengers: rawData.passengers,
-            passengerDisplay: `${rawData.passengerCount}명`,
-        };
-
-        return Response.json(finalData);
-    } catch (error) {
-        console.error("Gemini 분석 오류:", error);
-        return Response.json({ error: "분석 실패" }, { status: 500 });
-    }
+        return result.response.text();
+    });
 }
