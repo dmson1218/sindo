@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 
     const processedPassengers = rawData.passengers.map((p: { name: string; birth: string }) => {
         let birth = p.birth.replace(/[^0-9]/g, "");
-        console.log(birth);
+
         if (birth.length === 6) {
             const yy = birth.substring(0, 2);
             const mm = birth.substring(2, 4);
