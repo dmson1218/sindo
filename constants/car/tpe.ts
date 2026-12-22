@@ -40,5 +40,31 @@ export const getStepTPE = (
     }
 
     // 샌딩 모드
-    return [];
+    return [
+        {
+            title: "인사말",
+            content: `안녕하세요, 신도트립 입니다.\n타오위안 공항 샌딩 확정 안내 드립니다.`,
+            type: "text",
+        },
+        {
+            title: "확정 정보",
+            content: `[공항 샌딩 확정 안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n미팅시간 : ${result.arrivalDate}, ${result.arrivalTime}\n미팅장소 : ${pickupDestination(result)} 숙소앞\n도착장소 : 타오위안 공항 (${terminal}) 터미널\n* 항공편명 : ${result.flightNum}\n\n* 요청하신 미팅장소에서 기사님이 대기하고 있습니다. 미팅장소에서 정보 확인 후 서비스 이용 부탁드립니다.`,
+            type: "text",
+        },
+        {
+            title: "추가 안내",
+            content: `★ 공항 샌딩 차량은 예약하신 미팅 시간으로부터 10분간 무료 대기합니다. 10분이 경과되면 대기 차량은 철수 하오니 미팅시간에 맞춰 탑승해 주시길 부탁드립니다.`,
+            type: "text",
+        },
+        {
+            title: "추천 상품",
+            content: `■ 대만 추천 상품 안내\nhttps://m.site.naver.com/1G7YC\n\n*한국어 택시투어\n*8시간 이용 기준\n*픽업/드랍 포함\n*코스 선택 가능\n\n승용 (1인~4인 탑승): 226,900원\nSUV (3인~4인 탑승) : 289,900원\n밴 (5인~7인 탑승) : 332,900원\n\n▼ 대만상품 더보기\nhttps://m.site.naver.com/1G7Xp\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
+            type: "text",
+        },
+        {
+            title: "접수 안내",
+            content: `배차정보는 이용일 1일전까지 안내 드리겠습니다. 감사합니다😄`,
+            type: "text",
+        },
+    ];
 };
