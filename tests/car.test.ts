@@ -105,3 +105,17 @@ test("Places 결과가 없거나 불완전하면 예약 장소 유지", async ()
     }));
     assert.equal(place?.address, query);
 });
+
+test("대만 샌딩은 숙소에서 선택한 타오위안 터미널까지 5단계로 안내한다", () => {
+    for (const terminal of ["1", "2"]) {
+        const steps = getStepTPE("샌딩", "대만", result, "밴", terminal);
+        assert.deepEqual(steps.map(step => step.title),
+            ["인사말", "확정 정보", "추가 안내", "추천 상품", "접수 안내"]);
+        assert.ok(steps.every(step => step.type === "text" && !step.content.includes("undefined")));
+        for (const detail of ["가상예약자", "2명", "밴", "1/1, 09:00", "가상호텔 테스트로 1",
+            `타오위안 공항 (${terminal}) 터미널`, "TEST01"]) {
+            assert.ok(steps[1].content.includes(detail));
+        }
+        assert.match(steps[2].content, /10분간 무료 대기/);
+    }
+});
