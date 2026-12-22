@@ -25,8 +25,8 @@ test("입출국 예약에서 연도 경계 미팅 시간, 생년월일, 대표�
     });
 });
 
-test("두 자리 연도 기준과 한글 이름 누락 시 표시 유지", () => {
-    for (const [birth, year] of [["300101", "2030"], ["310101", "1931"]]) {
+test("두 자리 연도 경계와 한글 이름 누락 시 표시 유지", () => {
+    for (const [birth, year] of [["050101", "2005"], ["310101", "1931"]]) {
         const data = checkResponse.parse({ ...check, passengers: [{ name: "TEST", birth }] });
         assert.equal(data.passengers[0].birth, "01-01-" + year);
         assert.equal(data.passengerDisplay, "1명 (고객님)");

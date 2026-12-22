@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { guardAnalysis } from "@/server/analysisAccess";
-import { checkResponse, validatedResponse } from "@/utils/aiResponse";
+import { todayInVietnam, weekday } from "@/utils/vietnamDate";
+import { checkResponseFor, validatedResponse } from "@/utils/aiResponse";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -9,9 +10,9 @@ export async function POST(req: NextRequest) {
     const message = await guardAnalysis(req);
     if (message instanceof Response) return message;
 
-    const now = new Date();
+    const today = todayInVietnam();
     const days = ["일", "월", "화", "수", "목", "금", "토"];
-    const todayStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} (${days[now.getDay()]})`;
+    const todayStr = `${today} (${days[weekday(today)]})`;
 
     const model = genAI.getGenerativeModel({
         model: "gemini-3.1-flash-lite",
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     const prompt = `메시지: "${message}" 
     반드시 이 구조의 JSON으로 응답: {"fullDate": "string", "flightNum": "string", "arrivalTime": "string", "passengers": [{"name": "string", "birth": "string", "kor": "string"}], "bookerName": "string"}`;
 
-    return validatedResponse(checkResponse, async () => {
+    return validatedResponse(checkResponseFor(message), async () => {
         const result = await model.generateContent(prompt);
         return result.response.text();
     });

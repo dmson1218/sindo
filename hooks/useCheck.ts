@@ -1,35 +1,22 @@
 import { analysisError } from "@/utils/analysisError";
-import { FlightSchedule } from "@/constants/flights";
-import { CheckResult, ParsedData } from "@/types/check";
-import { useState } from "react";
+import { flightWarning } from "@/utils/bookingValidation";
+import { birthWarning } from "@/utils/birth";
+import type { CheckResult, ParsedData, ProductMode, Region } from "@/types/check";
+import { useMemo, useState } from "react";
 
-export function useCheck() {
-    const [result, setResult] = useState<CheckResult | null>(null);
+export function useCheck(region: Region, mode: ProductMode) {
+    const [data, setData] = useState<ParsedData | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const checkFlightValidity = (flightNum: string, arrivalTime: string, fullDate: string) => {
-        const targetDate = new Date(fullDate);
-        const targetDay = targetDate.getDay();
-
-        const matchedSchedules = FlightSchedule.filter((s) => {
-            if (s.flightNum !== flightNum || s.arrivalTime !== arrivalTime) return false;
-            if (s.days && !s.days.includes(targetDay)) return false;
-            return true;
-        });
-
-        if (matchedSchedules.length === 0) return { isMatch: false };
-
-        const validSchedule = matchedSchedules.find((s) => {
-            const start = s.startDate ? new Date(s.startDate) : new Date("2000-01-01");
-            const end = s.endDate ? new Date(s.endDate) : new Date("2099-12-31");
-            return targetDate >= start && targetDate <= end;
-        });
-
-        return { isMatch: !!validSchedule };
-    };
+    const result = useMemo<CheckResult | null>(() => data && ({
+        ...data,
+        flightWarning: flightWarning(data, region, mode),
+        birthWarning: birthWarning(data.passengers),
+        isMidnight: data.arrivalTime < "04:00",
+    }), [data, region, mode]);
 
     const analyze = async (rawInput: string) => {
-        setResult(null);
+        setData(null);
         setLoading(true);
         try {
             const response = await fetch("/api/check", {
@@ -42,17 +29,8 @@ export function useCheck() {
                 return null;
             }
             const data: ParsedData = await response.json();
-            const validity = checkFlightValidity(data.flightNum, data.arrivalTime, data.fullDate);
-            const hour = parseInt(data.arrivalTime.split(":")[0]);
-
-            const analysisResult = {
-                ...data,
-                isFlightMatch: FlightSchedule.some((s) => s.flightNum === data.flightNum),
-                isTimeMatch: validity.isMatch,
-                isMidnight: hour >= 0 && hour <= 3,
-            };
-            setResult(analysisResult);
-            return analysisResult;
+            setData(data);
+            return data;
         } catch {
             alert("분석 중 오류 발생");
             return null;
@@ -61,5 +39,5 @@ export function useCheck() {
         }
     };
 
-    return { result, setResult, loading, analyze };
+    return { result, loading, analyze };
 }
