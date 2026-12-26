@@ -27,7 +27,11 @@ export const getStepTPE = (
                     type: "image",
                     copyImage: true,
                 },
-                { title: "미팅장소", content: meetingPlace, type: "text" },
+                {
+                    title: "위치 사진 요청",
+                    content: `* ${gate} 도착하시어, 계신 위치 사진 한장을 이 채팅방에 보내주세요.\n\n* 기사님은 주차장에서 미리 대기하며, 연락을 주시면 ${gate} 미팅장소로 이동하여 서비스 도움 드립니다.`,
+                    type: "text",
+                },
             ];
         const meetingNotice = picket
             ? "* 타오위안 입국장 출구 우측으로 나오시면 기사님이 (대표자 한글명) 미팅보드 들고 대기합니다. 성함 말씀하신 후 서비스 이용 부탁드립니다."
