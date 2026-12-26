@@ -174,13 +174,20 @@ for (const [terminal, gate, photo] of [
     ["1", "19번 게이트", "/car/tpe-t1-gate19.jpeg"],
     ["2", "28번 게이트", "/car/tpe-t2-gate28.png"],
 ] as const) {
-    test(`대만 ${terminal}터미널 피켓 미구매 시 확정 안내, ${gate} 사진, 미팅장소, 공통 사진 순서로 제공한다`, () => {
+    test(`대만 ${terminal}터미널 피켓 미구매 시 ${gate} 사진과 공통 사진 사이에 위치 사진을 요청한다`, () => {
         const steps = getStepTPE("픽업", "대만", result, "SUV", terminal, false);
         const place = `타오위안 공항 (${terminal}) 터미널 ${gate} 앞`;
         assert.ok(steps[1].content.includes(`미팅장소 : ${place}\n`));
         assert.ok(steps[1].content.endsWith(`* 타오위안 입국장으로 나오신 후 ${gate}에 도착하시면 메시지 부탁드립니다. 주차장에서 대기 중인 기사님께 전달하여 바로 탑승하실 수 있도록 안내해 드리겠습니다.`));
         assert.deepEqual(steps[2], { title: `${gate} 사진`, type: "image", content: photo, copyImage: true });
-        assert.deepEqual(steps[3], { title: "미팅장소", type: "text", content: place });
+        assert.deepEqual(steps[3], {
+            title: "위치 사진 요청",
+            type: "text",
+            content: [
+                `* ${gate} 도착하시어, 계신 위치 사진 한장을 이 채팅방에 보내주세요.`,
+                `* 기사님은 주차장에서 미리 대기하며, 연락을 주시면 ${gate} 미팅장소로 이동하여 서비스 도움 드립니다.`,
+            ].join("\n\n"),
+        });
         assert.deepEqual(steps[4], { title: "사진 1", type: "image", content: "/car/tpe_p_1.png", copyImage: true });
         assert.equal(steps[5].title, "추천 상품");
     });
@@ -196,6 +203,7 @@ for (const [terminal, gate, photo] of [
         ]);
         assert.ok(sending.every(step => step.type !== "image"));
         assert.ok([...pickup, ...sending].every(step => !step.content.includes("게이트")));
+        assert.ok([...pickup, ...sending].every(step => !step.content.includes("위치 사진")));
     });
 }
 
