@@ -37,7 +37,7 @@ Enable Maps JavaScript API and Places API (New) for the vehicle booking page. Se
 ### 요청 제한
 
 - `POST /api/check`, `POST /api/car`는 동일 출처의 인증된 JSON 요청만 허용합니다.
-- 본문은 최대 32 KiB이며 `message` 문자열 하나만 허용합니다. 앞뒤 공백 제거 후 길이는 1~8,000자입니다.
+- 본문은 최대 32 KiB이며 `message`는 앞뒤 공백 제거 후 1~8,000자입니다. `/api/check`는 `message`만 받습니다. `/api/car`는 `message`와 `mode`(픽업 또는 샌딩)를 받으며 픽업은 도착지, 샌딩은 출발지를 숙소 검색에 사용합니다.
 - 서버 인스턴스별로 링크당 최근 60초 동안 20건까지 처리합니다. 429 응답에는 `Retry-After`가 포함됩니다.
   여러 서버리스 인스턴스나 재시작을 가로지르는 총량은 보장하지 않습니다. 전체 호출량을 제한하려면
   Vercel WAF 또는 공유 저장소가 필요합니다.

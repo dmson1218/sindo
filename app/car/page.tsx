@@ -122,6 +122,7 @@ export default function TaipeiCarPage() {
                 },
                 body: JSON.stringify({
                     message: rawInput,
+                    mode: carMode,
                 }),
             });
 
@@ -198,6 +199,7 @@ export default function TaipeiCarPage() {
                     </div>
                     <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
                         <button
+                            disabled={loading}
                             onClick={() => {
                                 setCarMode("픽업");
                             }}
@@ -211,6 +213,7 @@ export default function TaipeiCarPage() {
                         </button>
 
                         <button
+                            disabled={loading}
                             onClick={() => {
                                 setPicket(false);
                                 setCarMode("샌딩");

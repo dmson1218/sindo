@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { carResponse, checkResponse, validatedResponse } from "../utils/aiResponse";
+import { carResponse, carResponseFor, checkResponse, validatedResponse } from "../utils/aiResponse";
 import { parseCarResult } from "../utils/car";
 
 const schedule = { fullDate: "2030-01-01", arrivalTime: "00:30", flightNum: "7c2303" };
@@ -91,4 +91,24 @@ test("JSON 오류, 스키마 불일치 및 외부 API 실패 시 원문과 내�
             assert.deepEqual(await response.json(), { error: "분석 실패" });
         }
     }
+});
+
+test("공항과 호텔이 함께 있으면 샌딩은 출발 숙소, 픽업은 도착 숙소를 선택한다", () => {
+    const airport = "타오위안 국제공항 2터미널";
+    for (const mode of ["샌딩", "픽업"] as const) {
+        const data = carResponseFor(mode).parse({
+            ...car,
+            departureLocation: mode === "샌딩" ? car.dropoffLocation : airport,
+            dropoffLocation: mode === "샌딩" ? airport : car.dropoffLocation,
+        });
+        assert.equal(parseCarResult(data).dropoffLocation, "가상호텔 테스트로 1");
+        assert.ok(!("departureLocation" in data));
+    }
+});
+
+test("샌딩 출발지 누락 시 공항으로 대체하지 않고 잘못된 타입은 거부한다", () => {
+    const schema = carResponseFor("샌딩");
+    const sending = { ...car, dropoffLocation: "타오위안 국제공항 2터미널" };
+    assert.equal(parseCarResult(schema.parse(sending)).dropoffLocation, "장소 확인 필요");
+    assert.equal(schema.safeParse({ ...sending, departureLocation: [] }).success, false);
 });

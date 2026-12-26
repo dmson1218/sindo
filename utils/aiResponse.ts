@@ -59,22 +59,33 @@ export function checkResponseFor(message: string) {
     return reservation.transform(data => parseReservation(data, message));
 }
 
-export const carResponse = schedule.extend({
+const locationText = z.string().trim().nullish()
+    .transform(value => (value ?? "").replace(/[\t\r\n]+/g, " "));
+
+const carFields = schedule.extend({
     // 샌딩 예약은 항공편이 없을 수 있다.
     flightNum: optionalText.pipe(z.union([z.literal(""), flight])),
     passengerCount: z.int().positive(),
     bookerName: optionalText,
     bookerEngName: optionalText,
-    dropoffLocation: z.string().trim().nullish()
-        .transform(value => (value ?? "").replace(/[\t\r\n]+/g, " ")),
+    departureLocation: locationText,
+    dropoffLocation: locationText,
     luggageInfo: optionalText,
-}).transform((data): CarResult => ({
-    ...data,
-    arrivalDate: displayDate(new Date(data.fullDate)),
-    bookerName: data.bookerName || "예약자",
-    bookerEngName: data.bookerEngName || "BOOKER",
-    passengerDisplay: `${data.passengerCount}명`,
-}));
+});
+
+// 기존 차량 화면의 dropoffLocation은 양방향 모두 공항 반대편 장소를 의미한다.
+export function carResponseFor(mode: "픽업" | "샌딩") {
+    return carFields.transform(({ departureLocation, dropoffLocation, ...data }): CarResult => ({
+        ...data,
+        dropoffLocation: mode === "샌딩" ? departureLocation : dropoffLocation,
+        arrivalDate: displayDate(new Date(data.fullDate)),
+        bookerName: data.bookerName || "예약자",
+        bookerEngName: data.bookerEngName || "BOOKER",
+        passengerDisplay: `${data.passengerCount}명`,
+    }));
+}
+
+export const carResponse = carResponseFor("픽업");
 
 export async function validatedResponse(
     schema: z.ZodType<ParsedData | CarResult>,

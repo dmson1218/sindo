@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { readAnalysisRequest } from "../server/analysisRequest";
+import { carRequestSchema, readValidatedRequest, readAnalysisRequest } from "../server/analysisRequest";
 
 function request(body: BodyInit | null, headers: Record<string, string> = {}) {
     return new Request("https://example.test/api/check", {
@@ -40,4 +40,18 @@ test("메시지 글자 수와 실제 본문 바이트 수를 각각 제한", asy
     const oversized = " ".repeat(32768) + '{"message":"가상예약자"}';
     await rejected(request(oversized), 413);
     await rejected(request(oversized, { "content-length": "2" }), 413);
+});
+
+test("차량만 픽업 또는 샌딩 모드를 필수로 받으며 추가 필드는 거부한다", async () => {
+    const message = "가상예약자 가상호텔 타오위안 공항";
+    for (const mode of ["픽업", "샌딩"]) {
+        const body = JSON.stringify({ mode, message });
+        assert.deepEqual(await readValidatedRequest(request(body), carRequestSchema), { mode, message });
+        await rejected(request(body), 400);
+    }
+    for (const fields of [{}, { mode: "기타" }, { mode: ["픽업"] }, { mode: "샌딩", extra: 1 }]) {
+        const result = await readValidatedRequest(request(JSON.stringify({ message, ...fields })), carRequestSchema);
+        assert.ok(result instanceof Response);
+        assert.equal(result.status, 400);
+    }
 });
