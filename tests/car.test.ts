@@ -198,3 +198,70 @@ for (const [terminal, gate, photo] of [
         assert.ok([...pickup, ...sending].every(step => !step.content.includes("게이트")));
     });
 }
+
+const cid = "12345678901234567890";
+const shortUrl = `https://maps.google.com/?cid=${cid}`;
+const longUrl = `${shortUrl}&g_mp=${"a".repeat(63)}&hl=ko&gl=KR&source=local`;
+
+function mockPlace(googleMapsURI: string) {
+    return findCarPlace("가상호텔", async () => ({
+        places: [{ displayName: "가상호텔", formattedAddress: "테스트로 1", googleMapsURI }],
+    }));
+}
+
+test("Places 링크를 143자에서 49자로 줄이고 20자리 CID를 그대로 유지한다", async () => {
+    assert.equal(longUrl.length, 143);
+    assert.equal(shortUrl.length, 49);
+    for (const url of [longUrl, `https://www.google.com/maps?hl=ko&cid=${cid}&gl=KR`, shortUrl]) {
+        assert.deepEqual(await mockPlace(url), { name: "가상호텔", address: "테스트로 1", url: shortUrl });
+    }
+});
+
+test("장소 식별이 불명확하거나 다른 목적의 링크는 원문을 보존한다", async () => {
+    for (const url of [
+        "https://maps.app.goo.gl/example",
+        "https://maps.google.com/?q=hotel",
+        "https://maps.google.com/?cid=",
+        "https://maps.google.com/?cid=12abc",
+        "https://maps.google.com/?cid=0",
+        "https://maps.google.com/?cid=123456789012345678901",
+        `http://maps.google.com/?cid=${cid}&hl=ko`,
+        `https://user@maps.google.com/?cid=${cid}&hl=ko`,
+        `${shortUrl}&q=hotel`,
+        `${shortUrl}&cid=123`,
+        `${shortUrl}&destination=airport`,
+        `${shortUrl}#details`,
+        `https://www.google.com/maps/dir/?cid=${cid}`,
+        `https://maps.google.com.example.org/?cid=${cid}&hl=ko`,
+        "invalid-url",
+    ]) {
+        assert.equal((await mockPlace(url))?.url, url);
+    }
+});
+
+test("픽업과 대만 샌딩 안내에 복사용 단축 링크를 적용하고 시트 양식은 유지한다", async () => {
+    const resolved = await resolveCarPlace(result, () => mockPlace(longUrl));
+    assert.ok(resolved.place);
+    assert.equal(resolved.place.url, shortUrl);
+    for (const steps of [getStepCXR, getStepSGN, getStepDAD, getStepHAN, getStepPQC, getStepTPE]) {
+        const pickup = steps("픽업", "테스트", resolved, "SUV", "1");
+        assert.ok(pickup.some(s => s.content.includes(`( ${shortUrl} )`)));
+    }
+    const sending = getStepTPE("샌딩", "대만", resolved, "밴", "2");
+    assert.ok(sending.some(s => s.content.includes(`( ${shortUrl} )`)));
+    const before = { ...resolved, place: { ...resolved.place, url: longUrl } };
+    for (const mode of ["픽업", "샌딩"] as const) {
+        for (const terminal of ["1", "2"] as const) {
+            for (const picket of [false, true]) {
+                assert.equal(
+                    formatCarRow(resolved, "대만", mode, "밴", terminal, picket),
+                    formatCarRow(before, "대만", mode, "밴", terminal, picket),
+                );
+            }
+        }
+        assert.equal(formatCarRow(resolved, "다낭", mode, "SUV"), formatCarRow(before, "다낭", mode, "SUV"));
+    }
+    for (const steps of [getStepCXR, getStepSGN, getStepDAD, getStepHAN, getStepPQC]) {
+        assert.deepEqual(steps("샌딩", "테스트", resolved, "SUV"), steps("샌딩", "테스트", before, "SUV"));
+    }
+});
