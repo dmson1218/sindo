@@ -1,9 +1,13 @@
 import { z } from "zod";
 
 const maxBytes = 32 * 1024;
-const messageSchema = z.strictObject({
-    message: z.string().trim().min(1).max(8000),
-});
+const message = z.string().trim().min(1).max(8000);
+const messageSchema = z.strictObject({ message }).transform(data => data.message);
+export const carRequestSchema = z.strictObject({ message, mode: z.enum(["픽업", "샌딩"]) });
+
+export function readAnalysisRequest(req: Request) {
+    return readValidatedRequest(req, messageSchema);
+}
 
 export function rejectRequest(status: number, error: string, headers?: Record<string, string>) {
     return Response.json({ error }, {
@@ -12,7 +16,7 @@ export function rejectRequest(status: number, error: string, headers?: Record<st
     });
 }
 
-export async function readAnalysisRequest(req: Request): Promise<string | Response> {
+export async function readValidatedRequest<T>(req: Request, schema: z.ZodType<T>): Promise<T | Response> {
     const type = req.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (type !== "application/json") {
         return rejectRequest(415, "JSON 요청만 지원합니다.");
@@ -42,8 +46,8 @@ export async function readAnalysisRequest(req: Request): Promise<string | Respon
             body += decoder.decode(value, { stream: true });
         }
         body += decoder.decode();
-        const parsed = messageSchema.safeParse(JSON.parse(body));
-        return parsed.success ? parsed.data.message : invalid();
+        const parsed = schema.safeParse(JSON.parse(body));
+        return parsed.success ? parsed.data : invalid();
     } catch {
         return invalid();
     } finally {

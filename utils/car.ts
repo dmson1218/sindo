@@ -73,12 +73,54 @@ export function parseCarResult(data: unknown): CarResult {
     };
 }
 
+// 대만 배차표는 A열의 번호와 M열 이후의 연락처·배차 정보를 제외하고 B:L만 복사한다.
+function taiwanSheetCell(value: string | number): string {
+    const text = String(value).replace(/[\t\r\n]+/g, " ").trim();
+    // 원문이 수식으로 실행되거나 인용부호로 인해 다음 칸과 합쳐지지 않도록 한다.
+    return /^[=+@"-]/.test(text) && text !== "-" ? "'" + text : text;
+}
+
+export function taiwanPickupGate(terminal: "1" | "2") {
+    return terminal === "1" ? "19번 게이트" : "28번 게이트";
+}
+
+function formatTaiwanRow(
+    result: CarResult,
+    mode: "픽업" | "샌딩",
+    carType: string,
+    terminal: "1" | "2",
+    picket: boolean,
+): string {
+    const pickup = mode === "픽업";
+    const airport = `타오위안 국제공항 ${terminal}터미널`;
+    const withPicket = pickup && picket;
+    const hotel = locationName(result);
+    const vehicle = carType === "SUV" ? "7인승" : carType === "밴" ? "9인승밴" : carType;
+    return [
+        result.fullDate,
+        result.bookerName,
+        `타이베이 ${mode}`,
+        vehicle,
+        result.arrivalTime,
+        result.flightNum || "-",
+        withPicket ? result.bookerName : "-",
+        result.passengerCount,
+        pickup ? (withPicket ? airport : `${airport} ${taiwanPickupGate(terminal)}`) : hotel,
+        pickup ? hotel : airport,
+        result.luggageInfo || "-",
+    ].map(taiwanSheetCell).join("\t");
+}
+
 export function formatCarRow(
     result: CarResult,
     region: string,
     mode: "픽업" | "샌딩",
     carType: string,
+    terminal: "1" | "2" = "1",
+    picket = false,
 ): string {
+    if (region === "대만") return formatTaiwanRow(result, mode, carType, terminal, picket);
+
     const airport = region + " 국제 공항";
     const location = locationName(result);
     const pickup = mode === "픽업";
