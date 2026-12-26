@@ -7,7 +7,7 @@ import { getStepHAN } from "@/constants/car/han";
 import { getStepPQC } from "@/constants/car/pqc";
 import { getStepSGN } from "@/constants/car/sgn";
 import { getStepTPE } from "@/constants/car/tpe";
-import { copyToClipboard } from "@/utils/clipboard";
+import { copyImageToClipboard, copyToClipboard } from "@/utils/clipboard";
 import { useJsApiLoader } from "@react-google-maps/api";
 import { findCarPlace } from "@/utils/carPlace";
 import { resolveCarPlace, parseCarResult, formatCarRow, type CarResult } from "@/utils/car";
@@ -28,7 +28,8 @@ export default function TaipeiCarPage() {
     const [showTopButton, setShowTopButton] = useState(false);
     const [carMode, setCarMode] = useState<"픽업" | "샌딩">("픽업");
     const [carType, setCarType] = useState("SUV"); // 차량 상태 추가
-    const [terminal, setTerminal] = useState("1"); // 공항 터미널 정보
+    const [terminal, setTerminal] = useState<"1" | "2">("1");
+    const [picket, setPicket] = useState(false);
     const [step, setStep] = useState(0);
 
     const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만"];
@@ -68,11 +69,11 @@ export default function TaipeiCarPage() {
             case "푸꾸옥":
                 return getStepPQC(carMode, region, result, carType);
             case "대만":
-                return getStepTPE(carMode, region, result, carType, terminal);
+                return getStepTPE(carMode, region, result, carType, terminal, picket);
             default:
                 return [];
         }
-    }, [result, carMode, region, carType, terminal]);
+    }, [result, carMode, region, carType, terminal, picket]);
 
     const handleAction = async (index: number) => {
         const item = sections[index];
@@ -84,6 +85,10 @@ export default function TaipeiCarPage() {
                 alert("복사 실패");
             }
         } else {
+            if ("copyImage" in item && item.copyImage && !(await copyImageToClipboard(item.content))) {
+                alert("사진을 복사하지 못했습니다. 사진을 우클릭하거나 길게 눌러 복사해 주세요.");
+                return;
+            }
             setStep(index + 1);
         }
     };
@@ -106,6 +111,7 @@ export default function TaipeiCarPage() {
 
         setLoading(true);
         setResult(null);
+        setPicket(false);
         setStep(0);
 
         try {
@@ -135,10 +141,12 @@ export default function TaipeiCarPage() {
     const copyForSheet = async () => {
         if (!result) return;
 
-        const rows = formatCarRow(result, region, carMode, carType);
+        const rows = formatCarRow(result, region, carMode, carType, terminal, picket);
         const success = await copyToClipboard(rows);
         if (success) {
-            alert(`차량 시트 양식으로 복사되었습니다.`);
+            alert(region === "대만"
+                ? "대만 배차표용으로 복사했습니다. 빈 행의 B열(날짜)에 붙여넣으세요."
+                : "차량 시트 양식으로 복사되었습니다.");
         } else {
             alert("복사 실패");
         }
@@ -165,6 +173,7 @@ export default function TaipeiCarPage() {
                                 <button
                                     key={r}
                                     onClick={() => {
+                                        if (r !== region) setPicket(false);
                                         setRegion(r);
                                         // 지역 변경 시 밴/승합차 호환 처리
                                         if (r === "대만" && carType === "승합차") setCarType("밴");
@@ -203,6 +212,7 @@ export default function TaipeiCarPage() {
 
                         <button
                             onClick={() => {
+                                setPicket(false);
                                 setCarMode("샌딩");
                             }}
                             className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
@@ -268,6 +278,24 @@ export default function TaipeiCarPage() {
                                             <p className="text-2xl font-bold">
                                                 {region} 공항 {carMode === "픽업" ? "픽업" : "샌딩"}
                                             </p>
+                                            {region === "대만" && carMode === "픽업" && (
+                                                <button
+                                                    type="button"
+                                                    aria-label="피켓 구매"
+                                                    aria-pressed={picket}
+                                                    onClick={() => {
+                                                        setPicket(!picket);
+                                                        setStep(0);
+                                                    }}
+                                                    className={`rounded-xl px-3 py-2 text-sm font-bold transition-all ${
+                                                        picket
+                                                            ? "bg-white text-blue-700 shadow-sm"
+                                                            : "bg-white/20 text-white hover:bg-white/30"
+                                                    }`}
+                                                >
+                                                    {picket ? "✓ 피켓 구매" : "피켓 미구매"}
+                                                </button>
+                                            )}
                                         </div>
 
                                         {result && (
@@ -342,12 +370,13 @@ export default function TaipeiCarPage() {
                                                                 터미널
                                                             </p>
                                                             <div className="flex gap-1 flex-wrap">
-                                                                {["1", "2"].map((term) => (
+                                                                {(["1", "2"] as const).map((term) => (
                                                                     <button
                                                                         key={term}
-                                                                        onClick={() =>
-                                                                            setTerminal(term)
-                                                                        }
+                                                                        onClick={() => {
+                                                                            if (terminal !== term) setStep(0);
+                                                                            setTerminal(term);
+                                                                        }}
                                                                         className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
                                                                             terminal === term
                                                                                 ? "bg-white text-slate-900 shadow-sm"
@@ -525,7 +554,8 @@ export default function TaipeiCarPage() {
                                                                     width={48}
                                                                     height={48}
                                                                     className="w-10 h-10 rounded-lg object-cover border border-gray-200"
-                                                                    alt="guide"
+                                                                    alt={section.title}
+                                                                    unoptimized={"copyImage" in section && !!section.copyImage}
                                                                 />
                                                             )}
                                                         </div>

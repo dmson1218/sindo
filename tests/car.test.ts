@@ -107,7 +107,7 @@ test("Places 결과가 없거나 불완전하면 예약 장소 유지", async ()
 });
 
 test("대만 샌딩은 숙소에서 선택한 타오위안 터미널까지 5단계로 안내한다", () => {
-    for (const terminal of ["1", "2"]) {
+    for (const terminal of ["1", "2"] as const) {
         const steps = getStepTPE("샌딩", "대만", result, "밴", terminal);
         assert.deepEqual(steps.map(step => step.title),
             ["인사말", "확정 정보", "추가 안내", "추천 상품", "접수 안내"]);
@@ -119,3 +119,82 @@ test("대만 샌딩은 숙소에서 선택한 타오위안 터미널까지 5단�
         assert.match(steps[2].content, /10분간 무료 대기/);
     }
 });
+
+test("대만 픽업 B:L은 차량과 터미널별 게이트를 포함한 11칸이다", () => {
+    const data = { ...result, luggageInfo: "24인치 2개" };
+    for (const [terminal, gate] of [["1", "19"], ["2", "28"]] as const) {
+        const row = formatCarRow(data, "대만", "픽업", "SUV", terminal, false);
+        assert.deepEqual(row.split("\t"), [
+            "2030-01-01", "가상예약자", "타이베이 픽업", "7인승", "09:00", "TEST01", "-", "2",
+            `타오위안 국제공항 ${terminal}터미널 ${gate}번 게이트`, "가상호텔 테스트로 1", "24인치 2개",
+        ]);
+        const notice = getStepTPE("픽업", "대만", data, "SUV", terminal, false)[1].content;
+        assert.ok(notice.includes(`${gate}번 게이트`));
+        assert.doesNotMatch(notice, /미팅보드/);
+    }
+});
+
+test("피켓 구매 시 H열에 한글 예약자명을 넣고 미팅보드 안내를 사용한다", () => {
+    const row = formatCarRow(result, "대만", "픽업", "승용차", "2", true).split("\t");
+    assert.equal(row[3], "승용차");
+    assert.equal(row[6], result.bookerName);
+    assert.equal(row[8], "타오위안 국제공항 2터미널");
+    const notice = getStepTPE("픽업", "대만", result, "승용차", "2", true)[1].content;
+    assert.match(notice, /미팅보드/);
+    assert.doesNotMatch(notice, /게이트/);
+});
+
+test("대만 샌딩은 항공편명을 유지하고 피켓 선택과 무관하게 숙소에서 공항으로 배차한다", () => {
+    const data = { ...result, place: { name: "가상숙소", address: "가상주소", url: "https://example.com/" } };
+    const row = formatCarRow(data, "대만", "샌딩", "밴", "1", true);
+    assert.deepEqual(row.split("\t"), [
+        "2030-01-01", "가상예약자", "타이베이 샌딩", "9인승밴", "09:00", "TEST01", "-", "2",
+        "가상숙소", "타오위안 국제공항 1터미널", "없음",
+    ]);
+    assert.equal(row, formatCarRow(data, "대만", "샌딩", "밴", "1", false));
+});
+
+test("대만 복사 시 누락된 항공편·짐과 탭·개행·수식 시작 문자를 안전하게 처리한다", () => {
+    const data = { ...result, flightNum: "", luggageInfo: "", dropoffLocation: "=가상\t숙소\r\n별관" };
+    const row = formatCarRow(data, "대만", "샌딩", "밴", "2").split("\t");
+    assert.equal(row.length, 11);
+    assert.equal(row[5], "-");
+    assert.equal(row[8], "'=가상 숙소 별관");
+    assert.equal(row[10], "-");
+});
+
+test("베트남은 기존 10열과 영문명 및 샌딩 항공편 표기를 유지한다", () => {
+    assert.deepEqual(formatCarRow(result, "다낭", "샌딩", "SUV", "2", true).split("\t"), [
+        "2030-01-01", "가상예약자", "다낭 샌딩", "7S", "09:00", "-", "TEST", "2",
+        "가상호텔 테스트로 1", "다낭 국제 공항",
+    ]);
+});
+
+for (const [terminal, gate, photo] of [
+    ["1", "19번 게이트", "/car/tpe-t1-gate19.jpeg"],
+    ["2", "28번 게이트", "/car/tpe-t2-gate28.png"],
+] as const) {
+    test(`대만 ${terminal}터미널 피켓 미구매 시 확정 안내, ${gate} 사진, 미팅장소, 공통 사진 순서로 제공한다`, () => {
+        const steps = getStepTPE("픽업", "대만", result, "SUV", terminal, false);
+        const place = `타오위안 공항 (${terminal}) 터미널 ${gate} 앞`;
+        assert.ok(steps[1].content.includes(`미팅장소 : ${place}\n`));
+        assert.ok(steps[1].content.endsWith(`* 타오위안 입국장으로 나오신 후 ${gate}에 도착하시면 메시지 부탁드립니다. 주차장에서 대기 중인 기사님께 전달하여 바로 탑승하실 수 있도록 안내해 드리겠습니다.`));
+        assert.deepEqual(steps[2], { title: `${gate} 사진`, type: "image", content: photo, copyImage: true });
+        assert.deepEqual(steps[3], { title: "미팅장소", type: "text", content: place });
+        assert.deepEqual(steps[4], { title: "사진 1", type: "image", content: "/car/tpe_p_1.png", copyImage: true });
+        assert.equal(steps[5].title, "추천 상품");
+    });
+
+    test(`대만 ${terminal}터미널 피켓 구매 시 시트 출발장소와 미팅보드 안내에 게이트가 없다`, () => {
+        const row = formatCarRow(result, "대만", "픽업", "SUV", terminal, true).split("\t");
+        assert.equal(row[8], `타오위안 국제공항 ${terminal}터미널`);
+        const pickup = getStepTPE("픽업", "대만", result, "SUV", terminal, true);
+        assert.match(pickup[1].content, /미팅보드/);
+        const sending = getStepTPE("샌딩", "대만", result, "SUV", terminal);
+        assert.deepEqual(pickup.filter(step => step.type === "image"), [
+            { title: "사진 1", type: "image", content: "/car/tpe_p_1.png", copyImage: true },
+        ]);
+        assert.ok(sending.every(step => step.type !== "image"));
+        assert.ok([...pickup, ...sending].every(step => !step.content.includes("게이트")));
+    });
+}
