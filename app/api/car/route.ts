@@ -1,3 +1,4 @@
+import { todayInJapan } from "@/utils/japanDate";
 import type { NextRequest } from "next/server";
 import { guardCarAnalysis } from "@/server/analysisAccess";
 import { carResponseFor, validatedResponse } from "@/utils/aiResponse";
@@ -15,13 +16,17 @@ export async function POST(req: NextRequest) {
 
     const now = new Date();
     const days = ["일", "월", "화", "수", "목", "금", "토"];
-    const todayStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} (${days[now.getDay()]})`;
+    const todayStr = input.airport === "KIX"
+        ? todayInJapan(now)
+        : `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} (${days[now.getDay()]})`;
 
     const model = genAI.getGenerativeModel({
         model: "gemini-3.1-flash-lite",
         systemInstruction: `당신은 여행사 예약 비서입니다. 고객의 픽업/샌딩 신청 메시지에서 정보를 추출하여 JSON으로만 응답합니다.
         오늘 날짜: ${todayStr}
-        선택한 예약 유형: ${mode}. ${direction}
+        선택한 예약 유형: ${mode}. ${direction}${input.airport === "KIX"
+            ? " 일본 간사이 공항 기준입니다. 숙소명에 한국어와 일본어 표기가 함께 있으면 대괄호를 포함하여 두 표기를 모두 유지합니다."
+            : ""}
 
         추출 및 정규화 규칙:
         1. flightNum (항공편명 정규화 규칙):
