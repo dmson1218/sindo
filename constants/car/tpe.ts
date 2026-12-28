@@ -62,7 +62,9 @@ export const getStepTPE = (
         ];
     }
 
-    // 샌딩 모드
+    const hotelMeeting = result.place
+        ? `${result.place.name} 숙소앞\n( ${result.place.url} )`
+        : `${result.dropoffLocation} 숙소앞`;
     return [
         {
             title: "인사말",
@@ -71,7 +73,7 @@ export const getStepTPE = (
         },
         {
             title: "확정 정보",
-            content: `[공항 샌딩 확정 안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n미팅시간 : ${result.arrivalDate}, ${result.arrivalTime}\n미팅장소 : ${pickupDestination(result)} 숙소앞\n도착장소 : 타오위안 공항 (${terminal}) 터미널\n* 항공편명 : ${result.flightNum}\n\n* 요청하신 미팅장소에서 기사님이 대기하고 있습니다. 미팅장소에서 정보 확인 후 서비스 이용 부탁드립니다.`,
+            content: `[공항 샌딩 확정 안내]\n\n대표자명 : ${result.bookerName} 님\n이용인원 : ${result.passengerCount}명\n차량종류 : ${carType}\n\n미팅시간 : ${result.arrivalDate}, ${result.arrivalTime}\n미팅장소 : ${hotelMeeting}\n도착장소 : 타오위안 공항 (${terminal}) 터미널\n* 항공편명 : ${result.flightNum}\n\n* 요청하신 미팅장소에서 기사님이 대기하고 있습니다. 미팅장소에서 정보 확인 후 서비스 이용 부탁드립니다.`,
             type: "text",
         },
         {

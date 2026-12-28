@@ -106,6 +106,16 @@ test("Places 결과가 없거나 불완전하면 예약 장소 유지", async ()
     assert.equal(place?.address, query);
 });
 
+test("대만 샌딩 미팅장소는 호텔명 뒤에 숙소앞을 붙이고 링크만 다음 줄에 표시한다", () => {
+    const place = { name: "가상호텔", address: "테스트로 1", url: "https://example.com/hotel" };
+    for (const terminal of ["1", "2"] as const) {
+        const linked = getStepTPE("샌딩", "대만", { ...result, place }, "밴", terminal);
+        assert.ok(linked[1].content.includes(`미팅장소 : 가상호텔 숙소앞\n( ${place.url} )\n도착장소 :`));
+        const plain = getStepTPE("샌딩", "대만", result, "밴", terminal);
+        assert.ok(plain[1].content.includes("미팅장소 : 가상호텔 테스트로 1 숙소앞\n도착장소 :"));
+    }
+});
+
 test("대만 샌딩은 숙소에서 선택한 타오위안 터미널까지 5단계로 안내한다", () => {
     for (const terminal of ["1", "2"] as const) {
         const steps = getStepTPE("샌딩", "대만", result, "밴", terminal);
