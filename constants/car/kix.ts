@@ -53,7 +53,7 @@ export function getStepKIX(
         ? [photo("입국장 사진", "arrivals.jpeg"), photo("미팅보드 사진", "board.png")]
         : [photo(`${terminal}터미널 미팅장소`, `t${terminal}.jpeg`)];
     const instructions = picket
-        ? `◎ 짐을 찾고 입국장 출구로 나오시면 기사님이 (${result.bookerName}) 미팅보드를 들고 대기하고 있습니다.
+        ? `◎ 짐을 찾고 입국장 출구로 나오시면 기사님이 (대표자명) 미팅보드를 들고 대기하고 있습니다.
 
 ◎ 기사님과 함께 이동하신 뒤 차량 탑승 지점에서 잠시 대기해 주시기 바랍니다.`
         : `◎ 안내드린 미팅장소에 도착하셔서 본 카톡으로 연락주시면 차량이 미팅장소로 이동합니다.

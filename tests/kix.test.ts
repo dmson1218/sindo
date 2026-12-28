@@ -31,6 +31,7 @@ for (const terminal of ["1", "2"] as const) {
                 "미팅 안내", "접수 안내", "90분 무료 대기",
             ]);
             const info = steps[0].content;
+            assert.ok(info.includes("대표자명 : 가상고객 님"));
             assert.ok(info.includes("탑승인원 : 3명\n차량종류 : 10인승"));
             assert.ok(info.includes("2030/1/1 (화)\n항공편명 : TW305, 18:05"));
             assert.ok(info.includes(`간사이 공항 (${terminal}) 터미널 ${picket ? "입국장" : "지정장소"}`));
@@ -42,7 +43,8 @@ for (const terminal of ["1", "2"] as const) {
             ]);
             assert.ok(photos.every(p => p.copyImage && existsSync("public" + p.content)));
             const guide = steps[steps.length - 3].content;
-            assert.ok(guide.includes(picket ? "(가상고객) 미팅보드" : "카톡으로 연락주시면"));
+            assert.ok(guide.includes(picket ? "(대표자명) 미팅보드" : "카톡으로 연락주시면"));
+            assert.ok(!guide.includes(input.bookerName));
             assert.ok(guide.includes("최대 약 10분"));
             const cells = formatCarRow(pickup, "간사이", "픽업", "10인승", terminal, picket).split("\t");
             assert.equal(cells[6], picket ? input.bookerName : "-");
