@@ -49,7 +49,10 @@ for (const terminal of ["1", "2"] as const) {
             assert.ok(guide.includes("최대 약 10분"));
             const cells = formatCarRow(pickup, "간사이", "픽업", "10인승", terminal, picket).split("\t");
             assert.equal(cells[6], picket ? input.bookerName : "-");
-            assert.deepEqual(cells.slice(8, 10), [`간사이 국제공항 ${terminal}터미널`, place.name]);
+            const start = picket
+                ? `간사이 (${terminal}) 터미널`
+                : terminal === "1" ? "간사이 (1) 터미널 1층 지정 미팅장소" : "간사이 (2) 터미널 지정 미팅장소";
+            assert.deepEqual(cells.slice(8, 10), [start, place.name]);
         });
     }
     test(`간사이 ${terminal}터미널 샌딩은 숙소 출발, 20분 대기, 접수 순서`, () => {
@@ -61,8 +64,10 @@ for (const terminal of ["1", "2"] as const) {
         assert.ok(steps[1].content.includes("승차하셔야"));
         assert.match(steps[2].content, /20분간 무료 대기.*30분당 JPY 2,000/);
         assert.equal(steps[3].content, "예약 건은 정상적으로 접수 되었습니다.");
-        const cells = formatCarRow(sending, "간사이", "샌딩", "7인승", terminal, true).split("\t");
-        assert.deepEqual(cells.slice(5, 10), ["TW320", "-", "3", place.name, `간사이 국제공항 ${terminal}터미널`]);
+        for (const picket of [false, true]) {
+            const cells = formatCarRow(sending, "간사이", "샌딩", "7인승", terminal, picket).split("\t");
+            assert.deepEqual(cells.slice(5, 10), ["TW320", "-", "3", place.name, `간사이 (${terminal}) 터미널`]);
+        }
     });
 }
 
