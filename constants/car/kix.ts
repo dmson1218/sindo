@@ -21,6 +21,10 @@ export function getStepKIX(
 ) {
     const airport = `간사이 공항 (${terminal}) 터미널`;
     const date = `${result.fullDate.slice(0, 4)}/${result.arrivalDate}`;
+    const monthDay = result.fullDate.slice(5).replace("-", "/");
+    const weekday = new Date(result.fullDate).toLocaleDateString("ko-KR", { weekday: "short", timeZone: "UTC" });
+    const greeting = text("인사말", `안녕하세요, 신도트립입니다.
+${monthDay} (${weekday}) 간사이 ${mode} 확정 안내드립니다`);
     const title = mode === "픽업" ? "[간사이 공항 픽업 확정 안내]" : "[ 간사이 공항 샌딩 확정 안내 ]";
     const header = `${title}
 
@@ -34,6 +38,7 @@ export function getStepKIX(
         const meeting = hotel === "장소 확인 필요" ? hotel : hotel.replace(/\s*숙소\s*앞$/, "") + " 숙소앞";
         const flight = result.flightNum ? ` (${result.flightNum})` : "";
         return [
+            greeting,
             text("확정 정보", `${header} 1대
 
 미팅시간 : ${date}, ${result.arrivalTime}
@@ -53,7 +58,7 @@ export function getStepKIX(
         ? [photo("입국장 사진", "arrivals.jpeg"), photo("미팅보드 사진", "board.png")]
         : [photo(`${terminal}터미널 미팅장소`, `t${terminal}.jpeg`)];
     const instructions = picket
-        ? `◎ 짐을 찾고 입국장 출구로 나오시면 기사님이 (${result.bookerName}) 미팅보드를 들고 대기하고 있습니다.
+        ? `◎ 짐을 찾고 입국장 출구로 나오시면 기사님이 (대표자명) 미팅보드를 들고 대기하고 있습니다.
 
 ◎ 기사님과 함께 이동하신 뒤 차량 탑승 지점에서 잠시 대기해 주시기 바랍니다.`
         : `◎ 안내드린 미팅장소에 도착하셔서 본 카톡으로 연락주시면 차량이 미팅장소로 이동합니다.
@@ -61,6 +66,7 @@ export function getStepKIX(
 ◎ 미팅장소 도착 후 잠시 대기해 주시기 바랍니다.`;
 
     return [
+        greeting,
         text("확정 정보", `${header}
 
 도착일자 : ${date}
