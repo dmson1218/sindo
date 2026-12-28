@@ -94,8 +94,11 @@ function formatTerminalRow(
 ): string {
     const pickup = mode === "픽업";
     const taiwan = region === "대만";
-    const airport = `${taiwan ? "타오위안" : "간사이"} 국제공항 ${terminal}터미널`;
-    const start = taiwan && pickup && !picket ? `${airport} ${taiwanPickupGate(terminal)}` : airport;
+    const airport = taiwan ? `타오위안 국제공항 ${terminal}터미널` : `간사이 (${terminal}) 터미널`;
+    const meeting = taiwan
+        ? taiwanPickupGate(terminal)
+        : terminal === "1" ? "1층 지정 미팅장소" : "지정 미팅장소";
+    const start = pickup && !picket ? `${airport} ${meeting}` : airport;
     const withPicket = pickup && picket;
     const hotel = locationName(result);
     const vehicle = carType === "SUV" ? "7인승" : carType === "밴" ? "9인승밴" : carType;
