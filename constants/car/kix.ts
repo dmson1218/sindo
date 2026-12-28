@@ -21,6 +21,10 @@ export function getStepKIX(
 ) {
     const airport = `간사이 공항 (${terminal}) 터미널`;
     const date = `${result.fullDate.slice(0, 4)}/${result.arrivalDate}`;
+    const monthDay = result.fullDate.slice(5).replace("-", "/");
+    const weekday = new Date(result.fullDate).toLocaleDateString("ko-KR", { weekday: "short", timeZone: "UTC" });
+    const greeting = text("인사말", `안녕하세요, 신도트립입니다.
+${monthDay} (${weekday}) 간사이 ${mode} 확정 안내드립니다`);
     const title = mode === "픽업" ? "[간사이 공항 픽업 확정 안내]" : "[ 간사이 공항 샌딩 확정 안내 ]";
     const header = `${title}
 
@@ -34,6 +38,7 @@ export function getStepKIX(
         const meeting = hotel === "장소 확인 필요" ? hotel : hotel.replace(/\s*숙소\s*앞$/, "") + " 숙소앞";
         const flight = result.flightNum ? ` (${result.flightNum})` : "";
         return [
+            greeting,
             text("확정 정보", `${header} 1대
 
 미팅시간 : ${date}, ${result.arrivalTime}
@@ -61,6 +66,7 @@ export function getStepKIX(
 ◎ 미팅장소 도착 후 잠시 대기해 주시기 바랍니다.`;
 
     return [
+        greeting,
         text("확정 정보", `${header}
 
 도착일자 : ${date}
