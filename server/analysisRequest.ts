@@ -3,7 +3,11 @@ import { z } from "zod";
 const maxBytes = 32 * 1024;
 const message = z.string().trim().min(1).max(8000);
 const messageSchema = z.strictObject({ message }).transform(data => data.message);
-export const carRequestSchema = z.strictObject({ message, mode: z.enum(["픽업", "샌딩"]) });
+export const carRequestSchema = z.strictObject({
+    message,
+    mode: z.enum(["픽업", "샌딩"]),
+    airport: z.literal("KIX").optional(),
+});
 
 export function readAnalysisRequest(req: Request) {
     return readValidatedRequest(req, messageSchema);

@@ -6,6 +6,7 @@ import { getStepDAD } from "@/constants/car/dad";
 import { getStepHAN } from "@/constants/car/han";
 import { getStepPQC } from "@/constants/car/pqc";
 import { getStepSGN } from "@/constants/car/sgn";
+import { getStepKIX } from "@/constants/car/kix";
 import { getStepTPE } from "@/constants/car/tpe";
 import { copyImageToClipboard, copyToClipboard } from "@/utils/clipboard";
 import { useJsApiLoader } from "@react-google-maps/api";
@@ -32,7 +33,12 @@ export default function TaipeiCarPage() {
     const [picket, setPicket] = useState(false);
     const [step, setStep] = useState(0);
 
-    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만"];
+    const kansai = region === "간사이";
+    const hasTerminal = kansai || region === "대만";
+    const vehicles = kansai
+        ? ["5인승", "7인승", "10인승"]
+        : ["승용차", "SUV", region === "대만" ? "밴" : "승합차"];
+    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만", "간사이"];
 
     useEffect(() => {
         const handleShowButton = () => {
@@ -68,6 +74,8 @@ export default function TaipeiCarPage() {
                 return getStepHAN(carMode, region, result, carType);
             case "푸꾸옥":
                 return getStepPQC(carMode, region, result, carType);
+            case "간사이":
+                return getStepKIX(carMode, result, carType, terminal, picket);
             case "대만":
                 return getStepTPE(carMode, region, result, carType, terminal, picket);
             default:
@@ -123,6 +131,7 @@ export default function TaipeiCarPage() {
                 body: JSON.stringify({
                     message: rawInput,
                     mode: carMode,
+                    airport: kansai ? "KIX" : undefined,
                 }),
             });
 
@@ -169,16 +178,23 @@ export default function TaipeiCarPage() {
                         </h1>
                     </Link>
                     <div className="flex flex-wrap items-center gap-4">
-                        <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
+                        <div className="flex flex-wrap text-sm bg-gray-200 p-1 rounded-xl">
                             {regions.map((r) => (
                                 <button
                                     key={r}
+                                    disabled={loading && (kansai || r === "간사이")}
                                     onClick={() => {
-                                        if (r !== region) setPicket(false);
+                                        if (r === region) return;
+                                        setPicket(false);
+                                        if (kansai || r === "간사이") {
+                                            setResult(null);
+                                            setStep(0);
+                                            setTerminal("1");
+                                            setCarType(r === "간사이" ? "7인승" : "SUV");
+                                        } else if (carType === "승합차" || carType === "밴") {
+                                            setCarType(r === "대만" ? "밴" : "승합차");
+                                        }
                                         setRegion(r);
-                                        // 지역 변경 시 밴/승합차 호환 처리
-                                        if (r === "대만" && carType === "승합차") setCarType("밴");
-                                        if (r !== "대만" && carType === "밴") setCarType("승합차");
                                     }}
                                     className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
                                         region === r
@@ -201,6 +217,7 @@ export default function TaipeiCarPage() {
                         <button
                             disabled={loading}
                             onClick={() => {
+                                if (kansai && carMode !== "픽업") setResult(null);
                                 setCarMode("픽업");
                             }}
                             className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
@@ -216,6 +233,7 @@ export default function TaipeiCarPage() {
                             disabled={loading}
                             onClick={() => {
                                 setPicket(false);
+                                if (kansai && carMode !== "샌딩") setResult(null);
                                 setCarMode("샌딩");
                             }}
                             className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
@@ -281,7 +299,7 @@ export default function TaipeiCarPage() {
                                             <p className="text-2xl font-bold">
                                                 {region} 공항 {carMode === "픽업" ? "픽업" : "샌딩"}
                                             </p>
-                                            {region === "대만" && carMode === "픽업" && (
+                                            {hasTerminal && carMode === "픽업" && (
                                                 <button
                                                     type="button"
                                                     aria-label="피켓 구매"
@@ -329,13 +347,13 @@ export default function TaipeiCarPage() {
                                                         </p>
 
                                                         <div className="flex gap-1 flex-wrap">
-                                                            {(region === "대만"
-                                                                ? ["승용차", "SUV", "밴"]
-                                                                : ["승용차", "SUV", "승합차"]
-                                                            ).map((type) => (
+                                                            {vehicles.map((type) => (
                                                                 <button
                                                                     key={type}
-                                                                    onClick={() => setCarType(type)}
+                                                                    onClick={() => {
+                                                                        if (kansai && type !== carType) setStep(0);
+                                                                        setCarType(type);
+                                                                    }}
                                                                     className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
                                                                         carType === type
                                                                             ? "bg-white text-slate-900 shadow-sm"
@@ -364,10 +382,10 @@ export default function TaipeiCarPage() {
                                                         </p>
 
                                                         <p className="text-2xl font-black">
-                                                            {result.flightNum}, {result.arrivalTime}
+                                                            {result.flightNum || "-"}, {result.arrivalTime}
                                                         </p>
                                                     </div>
-                                                    {region === "대만" ? (
+                                                    {hasTerminal ? (
                                                         <div className="col-span-1 md:col-span-2">
                                                             <p className="text-xs opacity-70 mb-2 font-bold">
                                                                 터미널
