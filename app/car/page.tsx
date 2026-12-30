@@ -6,7 +6,7 @@ import { getStepDAD } from "@/constants/car/dad";
 import { getStepHAN } from "@/constants/car/han";
 import { getStepPQC } from "@/constants/car/pqc";
 import { getStepSGN } from "@/constants/car/sgn";
-import { getStepNRT, type NaritaWing } from "@/constants/car/nrt";
+import { getStepHND, getStepNRT, type NaritaWing } from "@/constants/car/tokyo";
 import { getStepKIX } from "@/constants/car/kix";
 import { getStepTPE } from "@/constants/car/tpe";
 import { copyImageToClipboard, copyToClipboard } from "@/utils/clipboard";
@@ -18,7 +18,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 function isJapanRegion(region: string) {
-    return region === "간사이" || region === "나리타";
+    return region === "간사이" || region === "나리타" || region === "하네다" || region === "도쿄";
 }
 
 const libraries: "places"[] = ["places"];
@@ -40,13 +40,16 @@ export default function TaipeiCarPage() {
     const [step, setStep] = useState(0);
 
     const narita = region === "나리타";
+    const haneda = region === "하네다";
+    const tokyo = narita || haneda;
+    const activeMenu = tokyo ? "도쿄" : region;
     const japan = isJapanRegion(region);
-    const terminals: CarTerminal[] = narita ? ["1", "2", "3"] : ["1", "2"];
+    const terminals: CarTerminal[] = narita ? ["1", "2", "3"] : haneda ? ["2", "3"] : ["1", "2"];
     const hasTerminal = japan || region === "대만";
     const vehicles = japan
         ? ["5인승", "7인승", "10인승"]
         : ["승용차", "SUV", region === "대만" ? "밴" : "승합차"];
-    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만", "나리타", "간사이"];
+    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만", "도쿄", "간사이"];
 
     useEffect(() => {
         const handleShowButton = () => {
@@ -84,6 +87,8 @@ export default function TaipeiCarPage() {
                 return getStepPQC(carMode, region, result, carType);
             case "나리타":
                 return getStepNRT(carMode, result, carType, terminal, picket, wing);
+            case "하네다":
+                return terminal === "1" ? [] : getStepHND(carMode, result, carType, terminal, picket);
             case "간사이":
                 return terminal === "3" ? [] : getStepKIX(carMode, result, carType, terminal, picket);
             case "대만":
@@ -124,12 +129,30 @@ export default function TaipeiCarPage() {
 
     const theme = getThemeColor();
 
+    function selectRegion(next: string) {
+        if (next === activeMenu || next === region) return;
+        const target = next === "도쿄" ? "나리타" : next;
+        setPicket(false);
+        if (japan || isJapanRegion(target)) {
+            setResult(null);
+            setStep(0);
+            setTerminal(target === "하네다" ? "2" : "1");
+            setWing("남쪽");
+            if (!(tokyo && (target === "나리타" || target === "하네다"))) {
+                setCarType(isJapanRegion(target) ? "7인승" : "SUV");
+            }
+        } else if (carType === "승합차" || carType === "밴") {
+            setCarType(target === "대만" ? "밴" : "승합차");
+        }
+        setRegion(target);
+    }
+
     const handleAnalyze = async () => {
         if (!rawInput.trim()) return;
 
         setLoading(true);
-        if (narita) {
-            setTerminal("1");
+        if (tokyo) {
+            setTerminal(haneda ? "2" : "1");
             setWing("남쪽");
         }
         setResult(null);
@@ -145,7 +168,7 @@ export default function TaipeiCarPage() {
                 body: JSON.stringify({
                     message: rawInput,
                     mode: carMode,
-                    airport: narita ? "NRT" : japan ? "KIX" : undefined,
+                    airport: narita ? "NRT" : haneda ? "HND" : japan ? "KIX" : undefined,
                 }),
             });
 
@@ -197,21 +220,10 @@ export default function TaipeiCarPage() {
                                 <button
                                     key={r}
                                     disabled={loading && (japan || isJapanRegion(r))}
-                                    onClick={() => {
-                                        if (r === region) return;
-                                        setPicket(false);
-                                        if (japan || isJapanRegion(r)) {
-                                            setResult(null);
-                                            setStep(0);
-                                            setTerminal("1");
-                                            setCarType(isJapanRegion(r) ? "7인승" : "SUV");
-                                        } else if (carType === "승합차" || carType === "밴") {
-                                            setCarType(r === "대만" ? "밴" : "승합차");
-                                        }
-                                        setRegion(r);
-                                    }}
+                                    aria-pressed={activeMenu === r}
+                                    onClick={() => selectRegion(r)}
                                     className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
-                                        region === r
+                                        activeMenu === r
                                             ? theme === "blue"
                                                 ? "bg-blue-600 text-white shadow-md"
                                                 : theme === "purple"
@@ -226,6 +238,26 @@ export default function TaipeiCarPage() {
                                 </button>
                             ))}
                         </div>
+                        {tokyo && (
+                            <div role="group" aria-label="도쿄 공항" className="flex text-sm bg-gray-200 p-1 rounded-xl">
+                                {(["나리타", "하네다"] as const).map(airport => (
+                                    <button
+                                        key={airport}
+                                        type="button"
+                                        disabled={loading}
+                                        aria-pressed={region === airport}
+                                        onClick={() => selectRegion(airport)}
+                                        className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
+                                            region === airport
+                                                ? carMode === "픽업" ? "bg-blue-600 text-white shadow-md" : "bg-purple-600 text-white shadow-md"
+                                                : "text-gray-500 hover:text-gray-700"
+                                        }`}
+                                    >
+                                        {airport}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                     <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
                         <button

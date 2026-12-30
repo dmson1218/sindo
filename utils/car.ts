@@ -91,7 +91,7 @@ export function naritaVehicleTerminal(terminal: CarTerminal, mode: "픽업" | "�
 }
 
 function formatTerminalRow(
-    region: "대만" | "간사이" | "나리타",
+    region: "대만" | "간사이" | "나리타" | "하네다",
     result: CarResult,
     mode: "픽업" | "샌딩",
     carType: string,
@@ -100,7 +100,10 @@ function formatTerminalRow(
 ): string {
     const pickup = mode === "픽업";
     const taiwan = region === "대만";
-    if (terminal === "3" && region !== "나리타") throw new Error("지원하지 않는 터미널입니다.");
+    if ((region === "하네다" && terminal === "1") ||
+        (terminal === "3" && region !== "나리타" && region !== "하네다")) {
+        throw new Error("지원하지 않는 터미널입니다.");
+    }
     const stop = region === "나리타" ? naritaVehicleTerminal(terminal, mode, picket) : terminal;
     const airport = taiwan ? `타오위안 국제공항 ${terminal}터미널` : `${region} (${stop}) 터미널`;
     const meeting = taiwan && terminal !== "3"
@@ -138,7 +141,7 @@ export function formatCarRow(
     terminal: CarTerminal = "1",
     picket = false,
 ): string {
-    if (region === "대만" || region === "간사이" || region === "나리타") {
+    if (region === "대만" || region === "간사이" || region === "나리타" || region === "하네다") {
         return formatTerminalRow(region, result, mode, carType, terminal, picket);
     }
 

@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { getStepNRT } from "../constants/car/nrt";
+import { getStepNRT } from "../constants/car/tokyo";
 import { carResponseFor } from "../utils/aiResponse";
 import { formatCarRow } from "../utils/car";
 
@@ -24,7 +24,7 @@ for (const [terminal, wing, file] of [
         const steps = getStepNRT("픽업", pickup, "10인승", terminal, false, wing);
         const stop = terminal === "3" ? "2" : terminal;
         const [info, image, guide, receipt] = steps;
-        assert.deepEqual(steps.map(s => s.type), ["text", "image", "text", "text"]);
+        assert.deepEqual(steps.map(s => s.type), ["text", "image", "text", "text", "image"]);
         assert.ok(info.content.startsWith("[나리타 공항 픽업 확정 안내]"));
         assert.ok(info.content.includes(`미팅장소 : 나리타 공항 (${stop}) 터미널`));
         assert.equal(info.content.includes("★3터미널에서 셔틀을 이용하여 2터미널로 이동★"), terminal === "3");
@@ -33,6 +33,10 @@ for (const [terminal, wing, file] of [
         assert.ok(image.type === "image" && image.copyImage && existsSync("public" + image.content));
         assert.ok(guide.content.includes("본 카톡으로 연락주시면"));
         assert.ok(receipt.content.includes("정상 접수"));
+        const wait = steps.at(-1);
+        assert.ok(wait?.type === "image" && wait.copyImage);
+        assert.equal(wait.content, "/car/kix-wait.jpeg");
+        assert.ok(existsSync("public" + wait.content));
         const cells = formatCarRow(pickup, "나리타", "픽업", "10인승", terminal, false).split("\t");
         assert.equal(cells.length, 11);
         assert.equal(cells[6], "-");
@@ -44,13 +48,17 @@ for (const [terminal, wing, file] of [
 }
 
 for (const terminal of ["1", "2", "3"] as const) {
-    test(`나리타 ${terminal}터미널 피켓 구매는 도착 터미널에서 미팅보드 안내만 제공`, () => {
+    test(`나리타 ${terminal}터미널 피켓 구매는 도착 터미널에서 미팅보드 및 대기 안내 제공`, () => {
         const steps = getStepNRT("픽업", pickup, "5인승", terminal, true, "북쪽");
-        assert.deepEqual(steps.map(s => s.title), ["확정 정보", "미팅 안내", "접수 안내"]);
+        assert.deepEqual(steps.map(s => s.title), ["확정 정보", "미팅 안내", "접수 안내", "90분 무료 대기"]);
         assert.ok(steps[0].content.includes(`나리타 공항 (${terminal}) 터미널`));
         if (terminal === "3") assert.ok(steps[0].content.includes("터미널 입국장"));
         assert.ok(!steps[0].content.includes("셔틀"));
         assert.ok(steps[1].content.includes("(대표자명) 미팅보드"));
+        const wait = steps.at(-1);
+        assert.ok(wait?.type === "image" && wait.copyImage);
+        assert.equal(wait.content, "/car/kix-wait.jpeg");
+        assert.ok(existsSync("public" + wait.content));
         const cells = formatCarRow(pickup, "나리타", "픽업", "5인승", terminal, true).split("\t");
         assert.equal(cells[6], input.bookerName);
         assert.equal(cells[8], `나리타 (${terminal}) 터미널`);
@@ -59,11 +67,12 @@ for (const terminal of ["1", "2", "3"] as const) {
     test(`나리타 ${terminal}터미널 샌딩은 숙소 출발과 하차 후 셔틀 방향을 구분`, () => {
         const steps = getStepNRT("샌딩", sending, "7인승", terminal, true, "남쪽");
         const stop = terminal === "3" ? "2" : terminal;
-        assert.deepEqual(steps.map(s => s.title), ["확정 정보", "미팅 안내", "접수 안내"]);
+        assert.deepEqual(steps.map(s => s.title), ["확정 정보", "20분 무료 대기", "미팅 안내", "접수 안내"]);
+        assert.match(steps[1].content, /20분간 무료 대기.*30분당 JPY 2,000/);
         const info = steps[0].content;
         assert.ok(info.includes(`미팅장소 : ${hotel} 숙소 앞\n도착장소 : 나리타 공항 (${stop}) 터미널 (ZZ305)`));
         assert.equal(info.includes("[ 2터미널 셔틀탑승 > 3터미널로 이동 ]"), terminal === "3");
-        assert.ok(steps[1].content.includes("요청하신 미팅장소"));
+        assert.ok(steps[2].content.includes("요청하신 미팅장소"));
         const cells = formatCarRow(sending, "나리타", "샌딩", "7인승", terminal, true).split("\t");
         assert.equal(cells[6], "-");
         assert.equal(cells[8], place.name);

@@ -1,5 +1,5 @@
 import { pickupDestination, type CarResult } from "../../utils/car";
-import { japanGreeting, japanHotel, photo, pickupGuide, receipt, text } from "./japan";
+import { japanGreeting, japanHotel, photo, pickupGuide, pickupWait, receipt, sendingWait, text } from "./japan";
 
 export function getStepKIX(
     mode: "픽업" | "샌딩",
@@ -29,7 +29,7 @@ export function getStepKIX(
 도착장소 : ${airport}${flight}
 
 ※ 당일 도로 상황이나 건물 구조에 따라 차량이 건물 앞까지 진입하지 못할 수 있습니다. 이 경우 인근 큰길에서 승차하셔야 할 수 있으니 참고 부탁드립니다.`),
-            text("20분 무료 대기", "★ 공항 샌딩 차량은 예약하신 미팅 시간으로부터 20분간 무료 대기합니다. ( 무료 대기시간을 초과하여 추가 대기가 필요한 경우에는 30분당 JPY 2,000의 추가요금이 발생하는 점 참고 부탁드립니다. )"),
+            sendingWait,
             text("접수 안내", "예약 건은 정상적으로 접수 되었습니다."),
         ];
     }
@@ -53,6 +53,6 @@ export function getStepKIX(
         ...photos,
         pickupGuide(picket),
         receipt,
-        photo("90분 무료 대기", "kix-wait.jpeg"),
+        pickupWait,
     ];
 }

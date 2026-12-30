@@ -4,6 +4,7 @@ import { guardCarAnalysis } from "@/server/analysisAccess";
 import { carResponseFor, validatedResponse } from "@/utils/aiResponse";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
+const airportNames = { KIX: "간사이", NRT: "나리타", HND: "하네다" };
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export async function POST(req: NextRequest) {
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
         systemInstruction: `당신은 여행사 예약 비서입니다. 고객의 픽업/샌딩 신청 메시지에서 정보를 추출하여 JSON으로만 응답합니다.
         오늘 날짜: ${todayStr}
         선택한 예약 유형: ${mode}. ${direction}${input.airport
-            ? ` 일본 ${input.airport === "NRT" ? "나리타" : "간사이"} 공항 기준입니다. 숙소명에 한국어와 일본어 표기가 함께 있으면 대괄호를 포함하여 두 표기를 모두 유지합니다.`
+            ? ` 일본 ${airportNames[input.airport]} 공항 기준입니다. 숙소명에 한국어와 일본어 표기가 함께 있으면 대괄호를 포함하여 두 표기를 모두 유지합니다.`
             : ""}
 
         추출 및 정규화 규칙:

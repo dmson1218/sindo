@@ -43,3 +43,7 @@ export function pickupGuide(picket: boolean) {
 
 ${driverInfo}`);
 }
+
+export const sendingWait = text("20분 무료 대기", "★ 공항 샌딩 차량은 예약하신 미팅 시간으로부터 20분간 무료 대기합니다. ( 무료 대기시간을 초과하여 추가 대기가 필요한 경우에는 30분당 JPY 2,000의 추가요금이 발생하는 점 참고 부탁드립니다. )");
+
+export const pickupWait = photo("90분 무료 대기", "kix-wait.jpeg");
