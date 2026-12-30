@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
     const now = new Date();
     const days = ["일", "월", "화", "수", "목", "금", "토"];
-    const todayStr = input.airport === "KIX"
+    const todayStr = input.airport
         ? todayInJapan(now)
         : `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} (${days[now.getDay()]})`;
 
@@ -24,8 +24,8 @@ export async function POST(req: NextRequest) {
         model: "gemini-3.1-flash-lite",
         systemInstruction: `당신은 여행사 예약 비서입니다. 고객의 픽업/샌딩 신청 메시지에서 정보를 추출하여 JSON으로만 응답합니다.
         오늘 날짜: ${todayStr}
-        선택한 예약 유형: ${mode}. ${direction}${input.airport === "KIX"
-            ? " 일본 간사이 공항 기준입니다. 숙소명에 한국어와 일본어 표기가 함께 있으면 대괄호를 포함하여 두 표기를 모두 유지합니다."
+        선택한 예약 유형: ${mode}. ${direction}${input.airport
+            ? ` 일본 ${input.airport === "NRT" ? "나리타" : "간사이"} 공항 기준입니다. 숙소명에 한국어와 일본어 표기가 함께 있으면 대괄호를 포함하여 두 표기를 모두 유지합니다.`
             : ""}
 
         추출 및 정규화 규칙:
