@@ -16,12 +16,21 @@ const sending = { ...carResponseFor("샌딩").parse({
     ...input, departureLocation: hotel, dropoffLocation: "나리타 공항",
 }), place };
 
+function expectedGreeting(mode: "픽업" | "샌딩") {
+    return {
+        type: "text",
+        title: "인사말",
+        content: `안녕하세요, 신도트립입니다.\n01/01 (화) 나리타 ${mode} 확정 안내드립니다`,
+    };
+}
+
 for (const [terminal, wing, file] of [
     ["1", "남쪽", "t1-south.jpeg"], ["1", "북쪽", "t1-north.jpeg"],
     ["2", "남쪽", "t2.png"], ["3", "남쪽", "t3.png"],
 ] as const) {
     test(`나리타 피켓 미구매 ${file} 동선 및 실제 탑승 터미널`, () => {
-        const steps = getStepNRT("픽업", pickup, "10인승", terminal, false, wing);
+        const [greeting, ...steps] = getStepNRT("픽업", pickup, "10인승", terminal, false, wing);
+        assert.deepEqual(greeting, expectedGreeting("픽업"));
         const stop = terminal === "3" ? "2" : terminal;
         const [info, image, guide, receipt] = steps;
         assert.deepEqual(steps.map(s => s.type), ["text", "image", "text", "text", "image"]);
@@ -49,7 +58,8 @@ for (const [terminal, wing, file] of [
 
 for (const terminal of ["1", "2", "3"] as const) {
     test(`나리타 ${terminal}터미널 피켓 구매는 도착 터미널에서 미팅보드 및 대기 안내 제공`, () => {
-        const steps = getStepNRT("픽업", pickup, "5인승", terminal, true, "북쪽");
+        const [greeting, ...steps] = getStepNRT("픽업", pickup, "5인승", terminal, true, "북쪽");
+        assert.deepEqual(greeting, expectedGreeting("픽업"));
         assert.deepEqual(steps.map(s => s.title), ["확정 정보", "미팅 안내", "접수 안내", "90분 무료 대기"]);
         assert.ok(steps[0].content.includes(`나리타 공항 (${terminal}) 터미널`));
         if (terminal === "3") assert.ok(steps[0].content.includes("터미널 입국장"));
@@ -65,7 +75,8 @@ for (const terminal of ["1", "2", "3"] as const) {
     });
 
     test(`나리타 ${terminal}터미널 샌딩은 숙소 출발과 하차 후 셔틀 방향을 구분`, () => {
-        const steps = getStepNRT("샌딩", sending, "7인승", terminal, true, "남쪽");
+        const [greeting, ...steps] = getStepNRT("샌딩", sending, "7인승", terminal, true, "남쪽");
+        assert.deepEqual(greeting, expectedGreeting("샌딩"));
         const stop = terminal === "3" ? "2" : terminal;
         assert.deepEqual(steps.map(s => s.title), ["확정 정보", "20분 무료 대기", "미팅 안내", "접수 안내"]);
         assert.match(steps[1].content, /20분간 무료 대기.*30분당 JPY 2,000/);

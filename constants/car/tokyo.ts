@@ -1,5 +1,5 @@
 import { naritaVehicleTerminal, type CarResult, type CarTerminal } from "../../utils/car";
-import { driverInfo, japanHotel, photo, pickupGuide, pickupWait, receipt, sendingWait, text } from "./japan";
+import { driverInfo, japanGreeting, japanHotel, photo, pickupGuide, pickupWait, receipt, sendingWait, text } from "./japan";
 
 export type NaritaWing = "남쪽" | "북쪽";
 
@@ -40,6 +40,7 @@ function tokyoSteps(
     picket: boolean,
     wing: NaritaWing = "남쪽",
 ) {
+    const greeting = japanGreeting(name, mode, result);
     const haneda = name === "하네다";
     const stop = haneda ? terminal : naritaVehicleTerminal(terminal, mode, picket);
     const airport = `${name} 공항 (${stop}) 터미널`;
@@ -56,6 +57,7 @@ function tokyoSteps(
         const flight = result.flightNum ? ` (${result.flightNum})` : "";
         const transfer = shuttle ? "\n[ 2터미널 셔틀탑승 > 3터미널로 이동 ]" : "";
         return [
+            greeting,
             text("확정 정보", `${header}
 
 미팅시간 : ${date}, ${result.arrivalTime}
@@ -84,6 +86,7 @@ ${driverInfo}`),
     }
     const destination = result.place ? `${result.place.name}\n${result.place.url}` : result.dropoffLocation;
     return [
+        greeting,
         text("확정 정보", `${header}
 
 도착일자 : ${date}
