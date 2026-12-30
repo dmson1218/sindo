@@ -9,6 +9,7 @@ import { getStepSGN } from "@/constants/car/sgn";
 import { getStepHND, getStepNRT, type NaritaWing } from "@/constants/car/tokyo";
 import { getStepKIX } from "@/constants/car/kix";
 import { getStepTPE } from "@/constants/car/tpe";
+import { copyCarStep, initialProgress } from "@/utils/carCopy";
 import { copyImageToClipboard, copyToClipboard } from "@/utils/clipboard";
 import { useJsApiLoader } from "@react-google-maps/api";
 import { findCarPlace } from "@/utils/carPlace";
@@ -37,7 +38,6 @@ export default function TaipeiCarPage() {
     const [terminal, setTerminal] = useState<CarTerminal>("1");
     const [wing, setWing] = useState<NaritaWing>("남쪽");
     const [picket, setPicket] = useState(false);
-    const [step, setStep] = useState(0);
 
     const narita = region === "나리타";
     const haneda = region === "하네다";
@@ -98,21 +98,22 @@ export default function TaipeiCarPage() {
         }
     }, [result, carMode, region, carType, terminal, picket, wing]);
 
+    // 이전 예약이나 터미널의 복사가 뒤늦게 끝나도 현재 목록에는 표시하지 않는다.
+    const [copy, setCopy] = useState({ sections, progress: initialProgress });
+    const progress = copy.sections === sections ? copy.progress : initialProgress;
+    const step = progress.next;
+    const copying = copy.progress.pending !== null;
+
     const handleAction = async (index: number) => {
+        if (copying) return;
         const item = sections[index];
-        if (item.type === "text") {
-            const success = await copyToClipboard(item.content);
-            if (success) {
-                setStep(index + 1);
-            } else {
-                alert("복사 실패");
-            }
-        } else {
-            if ("copyImage" in item && item.copyImage && !(await copyImageToClipboard(item.content))) {
-                alert("사진을 복사하지 못했습니다. 사진을 우클릭하거나 길게 눌러 복사해 주세요.");
-                return;
-            }
-            setStep(index + 1);
+        const write = item.type === "image" ? copyImageToClipboard : copyToClipboard;
+        const success = await copyCarStep(progress, index, () => write(item.content),
+            progress => setCopy({ sections, progress }));
+        if (!success) {
+            alert(item.type === "image"
+                ? "사진을 복사하지 못했습니다. 사진을 우클릭하거나 길게 눌러 복사해 주세요."
+                : "복사 실패");
         }
     };
 
@@ -135,7 +136,6 @@ export default function TaipeiCarPage() {
         setPicket(false);
         if (japan || isJapanRegion(target)) {
             setResult(null);
-            setStep(0);
             setTerminal(target === "하네다" ? "2" : "1");
             setWing("남쪽");
             if (!(tokyo && (target === "나리타" || target === "하네다"))) {
@@ -157,7 +157,6 @@ export default function TaipeiCarPage() {
         }
         setResult(null);
         setPicket(false);
-        setStep(0);
 
         try {
             const res = await fetch("/api/car", {
@@ -352,7 +351,6 @@ export default function TaipeiCarPage() {
                                                     aria-pressed={picket}
                                                     onClick={() => {
                                                         setPicket(!picket);
-                                                        setStep(0);
                                                     }}
                                                     className={`rounded-xl px-3 py-2 text-sm font-bold transition-all ${
                                                         picket
@@ -397,7 +395,6 @@ export default function TaipeiCarPage() {
                                                                 <button
                                                                     key={type}
                                                                     onClick={() => {
-                                                                        if (japan && type !== carType) setStep(0);
                                                                         setCarType(type);
                                                                     }}
                                                                     className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
@@ -441,7 +438,6 @@ export default function TaipeiCarPage() {
                                                                     <button
                                                                         key={term}
                                                                         onClick={() => {
-                                                                            if (terminal !== term) setStep(0);
                                                                             setTerminal(term);
                                                                         }}
                                                                         className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
@@ -459,7 +455,6 @@ export default function TaipeiCarPage() {
                                                                             key={side}
                                                                             aria-pressed={wing === side}
                                                                             onClick={() => {
-                                                                                if (wing !== side) setStep(0);
                                                                                 setWing(side);
                                                                             }}
                                                                             className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
@@ -512,6 +507,7 @@ export default function TaipeiCarPage() {
                                                     </div>
 
                                                     <button
+                                                        disabled={copying}
                                                         onClick={() =>
                                                             copyToClipboard(googlePlace.url)
                                                         }
@@ -585,6 +581,8 @@ export default function TaipeiCarPage() {
                                             {sections.map((section, idx) => (
                                                 <div key={idx} className="relative">
                                                     <button
+                                                        disabled={copying}
+                                                        aria-busy={progress.pending === idx}
                                                         onClick={() => handleAction(idx)}
                                                         className={`w-full p-4 rounded-2xl border-2 transition-all flex justify-between items-center ${
                                                             step === idx
@@ -645,15 +643,16 @@ export default function TaipeiCarPage() {
                                                             )}
                                                         </div>
                                                         <div
-                                                            className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${step > idx ? "bg-green-100 text-green-600" : "bg-gray-100 text-gray-400"}`}
+                                                            className={`${progress.pending === idx ? "px-2 whitespace-nowrap" : "w-8"} h-8 rounded-full flex items-center justify-center font-bold text-xs ${progress.completed.has(idx) ? "bg-green-100 text-green-600" : "bg-gray-100 text-gray-400"}`}
                                                         >
-                                                            {step > idx ? "✓" : idx + 1}
+                                                            {progress.pending === idx ? "복사 중" : progress.completed.has(idx) ? "✓" : idx + 1}
                                                         </div>
                                                     </button>
                                                 </div>
                                             ))}
                                         </div>
                                         <button
+                                            disabled={copying}
                                             onClick={copyForSheet}
                                             className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
                                                 theme === "blue"
