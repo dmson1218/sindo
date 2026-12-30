@@ -110,7 +110,7 @@ function formatTerminalRow(
     const withPicket = pickup && picket;
     const hotel = locationName(result);
     const vehicle = carType === "SUV" ? "7인승" : carType === "밴" ? "9인승밴" : carType;
-    return [
+    const cells = [
         result.fullDate,
         result.bookerName,
         `${taiwan ? "타이베이" : region} ${mode}`,
@@ -122,7 +122,12 @@ function formatTerminalRow(
         pickup ? start : hotel,
         pickup ? hotel : airport,
         result.luggageInfo || "-",
-    ].map(sheetCell).join("\t");
+    ].map(sheetCell);
+    if (region === "나리타" && pickup && terminal === "3" && !picket) {
+        // 입력값 정리 후 고정 안내만 추가하고, 출발장소 전체를 TSV 한 셀로 묶는다.
+        cells[8] = `"${cells[8]}\n[ 3터미널 셔틀탑승 > 2터미널로 이동 ]"`;
+    }
+    return cells.join("\t");
 }
 
 export function formatCarRow(
