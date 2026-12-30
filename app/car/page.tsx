@@ -46,7 +46,7 @@ export default function TaipeiCarPage() {
     const vehicles = japan
         ? ["5인승", "7인승", "10인승"]
         : ["승용차", "SUV", region === "대만" ? "밴" : "승합차"];
-    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만", "간사이", "나리타"];
+    const regions = ["나트랑", "호치민", "다낭", "하노이", "푸꾸옥", "대만", "나리타", "간사이"];
 
     useEffect(() => {
         const handleShowButton = () => {

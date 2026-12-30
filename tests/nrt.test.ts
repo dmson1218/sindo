@@ -36,7 +36,9 @@ for (const [terminal, wing, file] of [
         const cells = formatCarRow(pickup, "나리타", "픽업", "10인승", terminal, false).split("\t");
         assert.equal(cells.length, 11);
         assert.equal(cells[6], "-");
-        assert.equal(cells[8], `나리타 (${stop}) 터미널 지정 미팅장소`);
+        assert.equal(cells[8], terminal === "3"
+            ? '"나리타 (2) 터미널 지정 미팅장소\n[ 3터미널 셔틀탑승 > 2터미널로 이동 ]"'
+            : `나리타 (${stop}) 터미널 지정 미팅장소`);
         assert.equal(cells[9], place.name);
     });
 }
