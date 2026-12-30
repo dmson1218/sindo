@@ -116,11 +116,39 @@ test("대만 샌딩 미팅장소는 호텔명 뒤에 숙소앞을 붙이고 링�
     }
 });
 
-test("대만 샌딩은 숙소에서 선택한 타오위안 터미널까지 5단계로 안내한다", () => {
+test("대만 픽업과 샌딩은 접수 안내 후 음식물 섭취 안내를 별도로 복사한다", () => {
+    for (const terminal of ["1", "2"] as const) {
+        for (const steps of [
+            getStepTPE("픽업", "대만", result, "SUV", terminal, false),
+            getStepTPE("픽업", "대만", result, "SUV", terminal, true),
+            getStepTPE("샌딩", "대만", result, "SUV", terminal),
+        ]) {
+            assert.deepEqual(steps.slice(-3).map(step => step.title),
+                ["추천 상품", "접수 안내", "음식물 섭취 추가 안내"]);
+            const [receipt, food] = steps.slice(-2);
+            assert.equal(receipt.type, "text");
+            assert.equal(food.type, "text");
+            assert.equal(receipt.content, [
+                "* 예약건은 정상적으로 접수 되었습니다.", "",
+                "기사님과 차량정보는 이용일 1일전까지 안내 드리겠습니다.",
+                "문의사항은 언제든지 연락주세요. 감사합니다 😊",
+            ].join("\n"));
+            assert.equal(food.content, [
+                "📢 대만 차량 이용 안내", "",
+                "쾌적한 이동을 위해 차량 탑승 시 아래 내용을 꼭 참고해 주세요!", "",
+                "📌 차량 내 음식물 및 음료 섭취 불가 (뚜껑 있는 생수만 가능)",
+                "📌 무단 취식으로 오염 시 세차/복구 비용이 청구될 수 있습니다.",
+                "(* 건강상 이유나 영유아 동반 등 부득이한 경우 사전에 카카오톡 채널로 말씀해 주세요.)",
+            ].join("\n"));
+        }
+    }
+});
+
+test("대만 샌딩은 숙소에서 선택한 타오위안 터미널까지 6단계로 안내한다", () => {
     for (const terminal of ["1", "2"] as const) {
         const steps = getStepTPE("샌딩", "대만", result, "밴", terminal);
         assert.deepEqual(steps.map(step => step.title),
-            ["인사말", "확정 정보", "추가 안내", "추천 상품", "접수 안내"]);
+            ["인사말", "확정 정보", "추가 안내", "추천 상품", "접수 안내", "음식물 섭취 추가 안내"]);
         assert.ok(steps.every(step => step.type === "text" && !step.content.includes("undefined")));
         for (const detail of ["가상예약자", "2명", "밴", "1/1, 09:00", "가상호텔 테스트로 1",
             `타오위안 공항 (${terminal}) 터미널`, "TEST01"]) {

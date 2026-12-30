@@ -7,6 +7,28 @@ interface CarSection {
     copyImage?: boolean;
 }
 
+const closingNotices: CarSection[] = [
+    {
+        title: "접수 안내",
+        content: `* 예약건은 정상적으로 접수 되었습니다.
+
+기사님과 차량정보는 이용일 1일전까지 안내 드리겠습니다.
+문의사항은 언제든지 연락주세요. 감사합니다 😊`,
+        type: "text",
+    },
+    {
+        title: "음식물 섭취 추가 안내",
+        content: `📢 대만 차량 이용 안내
+
+쾌적한 이동을 위해 차량 탑승 시 아래 내용을 꼭 참고해 주세요!
+
+📌 차량 내 음식물 및 음료 섭취 불가 (뚜껑 있는 생수만 가능)
+📌 무단 취식으로 오염 시 세차/복구 비용이 청구될 수 있습니다.
+(* 건강상 이유나 영유아 동반 등 부득이한 경우 사전에 카카오톡 채널로 말씀해 주세요.)`,
+        type: "text",
+    },
+];
+
 export const getStepTPE = (
     mode: "픽업" | "샌딩",
     region: string,
@@ -54,11 +76,7 @@ export const getStepTPE = (
                 content: `■ 대만 추천 상품 안내\nhttps://m.site.naver.com/1G7YC\n\n*한국어 택시투어\n*8시간 이용 기준\n*픽업/드랍 포함\n*코스 선택 가능\n\n승용 (1인~4인 탑승): 226,900원\nSUV (3인~4인 탑승) : 289,900원\n밴 (5인~7인 탑승) : 332,900원\n\n▼ 대만상품 더보기\nhttps://m.site.naver.com/1G7Xp\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
                 type: "text",
             },
-            {
-                title: "접수 안내",
-                content: `배차정보는 이용일 1일전까지 안내 드리겠습니다. 감사합니다😄`,
-                type: "text",
-            },
+            ...closingNotices,
         ];
     }
 
@@ -86,10 +104,6 @@ export const getStepTPE = (
             content: `■ 대만 추천 상품 안내\nhttps://m.site.naver.com/1G7YC\n\n*한국어 택시투어\n*8시간 이용 기준\n*픽업/드랍 포함\n*코스 선택 가능\n\n승용 (1인~4인 탑승): 226,900원\nSUV (3인~4인 탑승) : 289,900원\n밴 (5인~7인 탑승) : 332,900원\n\n▼ 대만상품 더보기\nhttps://m.site.naver.com/1G7Xp\n\n위 링크 통해 다양한 상품을 확인할 수 있습니다.`,
             type: "text",
         },
-        {
-            title: "접수 안내",
-            content: `배차정보는 이용일 1일전까지 안내 드리겠습니다. 감사합니다😄`,
-            type: "text",
-        },
+        ...closingNotices,
     ];
 };
