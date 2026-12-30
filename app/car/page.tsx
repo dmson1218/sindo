@@ -14,6 +14,7 @@ import { copyImageToClipboard, copyToClipboard } from "@/utils/clipboard";
 import { useJsApiLoader } from "@react-google-maps/api";
 import { findCarPlace } from "@/utils/carPlace";
 import { resolveCarPlace, parseCarResult, formatCarRow, type CarResult, type CarTerminal } from "@/utils/car";
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -42,7 +43,6 @@ export default function TaipeiCarPage() {
     const narita = region === "나리타";
     const haneda = region === "하네다";
     const tokyo = narita || haneda;
-    const activeMenu = tokyo ? "도쿄" : region;
     const japan = isJapanRegion(region);
     const terminals: CarTerminal[] = narita ? ["1", "2", "3"] : haneda ? ["2", "3"] : ["1", "2"];
     const hasTerminal = japan || region === "대만";
@@ -130,9 +130,13 @@ export default function TaipeiCarPage() {
 
     const theme = getThemeColor();
 
-    function selectRegion(next: string) {
-        if (next === activeMenu || next === region) return;
-        const target = next === "도쿄" ? "나리타" : next;
+    const activeRegionStyle = theme === "blue"
+        ? "bg-blue-600 text-white shadow-md"
+        : "bg-purple-600 text-white shadow-md";
+    const inactiveRegionStyle = "text-gray-500 hover:text-gray-700";
+
+    function selectRegion(target: string) {
+        if (target === region) return;
         setPicket(false);
         if (japan || isJapanRegion(target)) {
             setResult(null);
@@ -201,7 +205,7 @@ export default function TaipeiCarPage() {
     return (
         <div className="min-h-screen bg-gray-50 py-10 px-6 font-sans text-slate-900">
             <div className="max-w-7xl mx-auto space-y-8">
-                <header className="flex flex-col lg:flex-row justify-between items-center border-b border-gray-200 pb-6 gap-4">
+                <header className="flex flex-col xl:flex-row justify-between items-center border-b border-gray-200 pb-6 gap-4">
                     <Link href="/" className="group transition-transform active:scale-95">
                         <h1
                             className={`text-3xl font-black tracking-tight transition-colors duration-300 ${
@@ -213,52 +217,42 @@ export default function TaipeiCarPage() {
                             SINDO SMART CHECK
                         </h1>
                     </Link>
-                    <div className="flex flex-wrap items-center gap-4">
-                        <div className="flex flex-wrap text-sm bg-gray-200 p-1 rounded-xl">
-                            {regions.map((r) => (
-                                <button
-                                    key={r}
-                                    disabled={loading && (japan || isJapanRegion(r))}
-                                    aria-pressed={activeMenu === r}
-                                    onClick={() => selectRegion(r)}
-                                    className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
-                                        activeMenu === r
-                                            ? theme === "blue"
-                                                ? "bg-blue-600 text-white shadow-md"
-                                                : theme === "purple"
-                                                  ? "bg-purple-600 text-white shadow-md"
-                                                  : theme === "emerald"
-                                                    ? "bg-emerald-600 text-white shadow-md"
-                                                    : "bg-amber-600 text-white shadow-md"
-                                            : "text-gray-500 hover:text-gray-700"
+                    <div className="flex flex-wrap text-sm bg-gray-200 p-1 rounded-xl">
+                        {regions.map(r => r === "도쿄" ? (
+                            <div key={r} className="relative w-20 shrink-0">
+                                <select
+                                    aria-label="도쿄 공항 선택"
+                                    disabled={loading}
+                                    value={tokyo ? region : ""}
+                                    onChange={event => selectRegion(event.target.value)}
+                                    className={`w-full appearance-none cursor-pointer rounded-xl py-1.5 pl-2 pr-6 text-center font-bold transition-colors disabled:cursor-not-allowed ${
+                                        tokyo ? activeRegionStyle : inactiveRegionStyle
                                     }`}
                                 >
-                                    {r}
-                                </button>
-                            ))}
-                        </div>
-                        {tokyo && (
-                            <div role="group" aria-label="도쿄 공항" className="flex text-sm bg-gray-200 p-1 rounded-xl">
-                                {(["나리타", "하네다"] as const).map(airport => (
-                                    <button
-                                        key={airport}
-                                        type="button"
-                                        disabled={loading}
-                                        aria-pressed={region === airport}
-                                        onClick={() => selectRegion(airport)}
-                                        className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
-                                            region === airport
-                                                ? carMode === "픽업" ? "bg-blue-600 text-white shadow-md" : "bg-purple-600 text-white shadow-md"
-                                                : "text-gray-500 hover:text-gray-700"
-                                        }`}
-                                    >
-                                        {airport}
-                                    </button>
-                                ))}
+                                    <option value="" disabled hidden>도쿄</option>
+                                    <option value="나리타">나리타</option>
+                                    <option value="하네다">하네다</option>
+                                </select>
+                                <ChevronDown
+                                    aria-hidden="true"
+                                    className={`pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 ${tokyo ? "text-white" : "text-gray-500"}`}
+                                />
                             </div>
-                        )}
+                        ) : (
+                            <button
+                                key={r}
+                                disabled={loading && (japan || isJapanRegion(r))}
+                                aria-pressed={region === r}
+                                onClick={() => selectRegion(r)}
+                                className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
+                                    region === r ? activeRegionStyle : inactiveRegionStyle
+                                }`}
+                            >
+                                {r}
+                            </button>
+                        ))}
                     </div>
-                    <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
+                    <div className="flex shrink-0 whitespace-nowrap text-sm bg-gray-200 p-1 rounded-xl">
                         <button
                             disabled={loading}
                             onClick={() => {
