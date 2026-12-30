@@ -6,7 +6,7 @@ const messageSchema = z.strictObject({ message }).transform(data => data.message
 export const carRequestSchema = z.strictObject({
     message,
     mode: z.enum(["픽업", "샌딩"]),
-    airport: z.enum(["KIX", "NRT"]).optional(),
+    airport: z.enum(["KIX", "NRT", "HND"]).optional(),
 });
 
 export function readAnalysisRequest(req: Request) {
