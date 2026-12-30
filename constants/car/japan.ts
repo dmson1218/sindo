@@ -12,7 +12,7 @@ export const receipt = text("접수 안내", `예약 건은 정상 접수 되었
 
 현장에서 어려움 있으시면 해당 카톡으로 연락주세요. 감사합니다 😊`);
 
-export function japanGreeting(region: "간사이" | "나리타", mode: "픽업" | "샌딩", result: CarResult) {
+export function japanGreeting(region: "간사이" | "나리타" | "하네다", mode: "픽업" | "샌딩", result: CarResult) {
     const monthDay = result.fullDate.slice(5).replace("-", "/");
     const weekday = new Date(result.fullDate).toLocaleDateString("ko-KR", { weekday: "short", timeZone: "UTC" });
     return text("인사말", `안녕하세요, 신도트립입니다.
