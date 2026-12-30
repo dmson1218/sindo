@@ -56,8 +56,10 @@ test("차량만 픽업 또는 샌딩 모드를 필수로 받으며 추가 필드
     }
 });
 
-test("간사이 공항 코드만 차량 요청의 선택 항목으로 허용한다", () => {
+test("간사이와 나리타 공항 코드만 차량 요청의 선택 항목으로 허용한다", () => {
     const input = { message: "가상 예약", mode: "픽업", airport: "KIX" };
     assert.deepEqual(carRequestSchema.parse(input), input);
+    const narita = { ...input, airport: "NRT" };
+    assert.deepEqual(carRequestSchema.parse(narita), narita);
     assert.equal(carRequestSchema.safeParse({ ...input, airport: "unknown" }).success, false);
 });

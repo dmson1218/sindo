@@ -84,20 +84,28 @@ export function taiwanPickupGate(terminal: "1" | "2") {
     return terminal === "1" ? "19번 게이트" : "28번 게이트";
 }
 
+export type CarTerminal = "1" | "2" | "3";
+
+export function naritaVehicleTerminal(terminal: CarTerminal, mode: "픽업" | "샌딩", picket: boolean) {
+    return terminal === "3" && (mode === "샌딩" || !picket) ? "2" : terminal;
+}
+
 function formatTerminalRow(
-    region: "대만" | "간사이",
+    region: "대만" | "간사이" | "나리타",
     result: CarResult,
     mode: "픽업" | "샌딩",
     carType: string,
-    terminal: "1" | "2",
+    terminal: CarTerminal,
     picket: boolean,
 ): string {
     const pickup = mode === "픽업";
     const taiwan = region === "대만";
-    const airport = taiwan ? `타오위안 국제공항 ${terminal}터미널` : `간사이 (${terminal}) 터미널`;
-    const meeting = taiwan
+    if (terminal === "3" && region !== "나리타") throw new Error("지원하지 않는 터미널입니다.");
+    const stop = region === "나리타" ? naritaVehicleTerminal(terminal, mode, picket) : terminal;
+    const airport = taiwan ? `타오위안 국제공항 ${terminal}터미널` : `${region} (${stop}) 터미널`;
+    const meeting = taiwan && terminal !== "3"
         ? taiwanPickupGate(terminal)
-        : terminal === "1" ? "1층 지정 미팅장소" : "지정 미팅장소";
+        : region === "간사이" && terminal === "1" ? "1층 지정 미팅장소" : "지정 미팅장소";
     const start = pickup && !picket ? `${airport} ${meeting}` : airport;
     const withPicket = pickup && picket;
     const hotel = locationName(result);
@@ -122,10 +130,10 @@ export function formatCarRow(
     region: string,
     mode: "픽업" | "샌딩",
     carType: string,
-    terminal: "1" | "2" = "1",
+    terminal: CarTerminal = "1",
     picket = false,
 ): string {
-    if (region === "대만" || region === "간사이") {
+    if (region === "대만" || region === "간사이" || region === "나리타") {
         return formatTerminalRow(region, result, mode, carType, terminal, picket);
     }
 
