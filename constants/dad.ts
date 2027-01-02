@@ -1,10 +1,11 @@
-import { CheckResult, ProductMode, Region, Section } from "@/types/check";
+import type { CheckResult, ProductMode, Region, Section } from "../types/check";
 
 export const getStepDAD = (
     mode: ProductMode,
     region: Region,
     result: CheckResult,
     isVip: boolean,
+    fastSecurity = false,
 ): Section[] => {
     if (mode === "입국") {
         if (isVip) {
@@ -86,7 +87,7 @@ export const getStepDAD = (
         }
     }
 
-    // 출국 모드
+    const option = fastSecurity ? "보안 O" : "보안 X";
     return [
         {
             title: "인사말",
@@ -98,16 +99,15 @@ export const getStepDAD = (
             content: `[${region} 출국 패스트트랙 확정 안내]\n\n★ 미팅시간 : ${result.meetingDate}, ${result.meetingTime}\n■ 출국정보 : ${result.arrivalDate}, ${result.arrivalTime} (항공편 : ${result.flightNum})\n■ 미팅장소 : 다낭 국제공항 수속카운터 (1-27) 앞\n■ 이용인원 : ${result.passengerDisplay}`,
             type: "text",
         },
-        { title: "사진 1", content: "/dad/dad_d_1.png", type: "image" },
+        {
+            title: `사진 1 (${option})`,
+            content: fastSecurity ? "/dad/dad_d_1_security.png" : "/dad/dad_d_1.png",
+            type: "image",
+        },
         { title: "사진 2", content: "/dad/dad_d_2.png", type: "image" },
         {
-            title: "(보안 유무) 이용 방법 (보안 X)",
-            content: `[이용방법]\n① 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n② 미팅 후 직원이 에스코트하여 빠른출국 서비스 진행이 됩니다.`,
-            type: "text",
-        },
-        {
-            title: "(보안 유무) 이용 방법 (보안 O)",
-            content: `[이용방법]\n① 개별 체크인과 수화물 부친 후 미팅장소로 이동해주세요.\n② 미팅 후 직원이 에스코트하여 빠른출국+빠른보안 서비스 진행이 됩니다.`,
+            title: `이용 방법 (${option})`,
+            content: `[이용방법]\n① 개별 체크인과 수하물 위탁 후 미팅장소로 이동해 주세요.\n② 미팅 후 직원이 에스코트하여 ${fastSecurity ? "빠른 출국 심사와 빠른 보안 검색" : "빠른 출국 심사"} 서비스를 진행합니다.`,
             type: "text",
         },
         {
@@ -121,13 +121,8 @@ export const getStepDAD = (
             type: "text",
         },
         {
-            title: "(보안 유무) 접수 안내 (보안 X)",
-            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 불포함으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
-            type: "text",
-        },
-        {
-            title: "(보안 유무) 접수 안내 (보안 O)",
-            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 포함으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
+            title: `접수 안내 (${option})`,
+            content: `* 출국 패스트트랙은 빠른세관(보안검색대)서비스 ${fastSecurity ? "포함" : "불포함"}으로 접수 되었습니다.\n\n현장에서 어려움 있으시면 해당채널로 연락주세요. 감사합니다😊`,
             type: "text",
         },
     ];

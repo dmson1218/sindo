@@ -7,7 +7,8 @@ import { getStepPQC } from "@/constants/pqc";
 import { getStepSGN } from "@/constants/sgn";
 import { useCheck } from "@/hooks/useCheck";
 import { ProductMode, Region, Section } from "@/types/check";
-import { copyToClipboard } from "@/utils/clipboard";
+import { copyCarStep, initialProgress } from "@/utils/carCopy";
+import { copyImageToClipboard, copyToClipboard } from "@/utils/clipboard";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -17,7 +18,13 @@ export default function CheckPage() {
     const [productMode, setProductMode] = useState<ProductMode>("입국");
     const [isVip, setIsVip] = useState(false);
     const [rawInput, setRawInput] = useState("");
-    const [step, setStep] = useState(0);
+    const [fastSecurity, setFastSecurity] = useState(false);
+    const securityOption = region === "다낭" && productMode === "출국";
+    const vipOption = productMode === "입국" && ["호치민", "하노이", "다낭"].includes(region);
+    const checked = securityOption ? fastSecurity : isVip;
+    const [progress, setProgress] = useState(initialProgress);
+    const step = progress.next;
+    const copying = progress.pending !== null;
     const [showTopButton, setShowTopButton] = useState(false);
 
     const { result, loading, analyze } = useCheck(region, productMode);
@@ -53,7 +60,7 @@ export default function CheckPage() {
             case "나트랑":
                 return getStepCXR(productMode, region, result);
             case "다낭":
-                return getStepDAD(productMode, region, result, isVip);
+                return getStepDAD(productMode, region, result, isVip, fastSecurity);
             case "푸꾸옥":
                 return getStepPQC(productMode, region, result);
             case "하노이":
@@ -63,11 +70,12 @@ export default function CheckPage() {
             default:
                 return [];
         }
-    }, [result, productMode, region, isVip]);
+    }, [result, productMode, region, isVip, fastSecurity]);
 
     const handleAnalyze = async () => {
-        const res = await analyze(rawInput);
-        if (res) setStep(0);
+        setFastSecurity(false);
+        setProgress(initialProgress);
+        await analyze(rawInput);
     };
 
     const copyForSheet = async () => {
@@ -113,17 +121,11 @@ export default function CheckPage() {
     };
 
     const handleAction = async (index: number) => {
+        if (copying) return;
         const item = sections[index];
-        if (item.type === "text") {
-            const success = await copyToClipboard(item.content);
-            if (success) {
-                setStep(index + 1);
-            } else {
-                alert("복사 실패");
-            }
-        } else {
-            setStep(index + 1);
-        }
+        const write = item.type === "image" ? copyImageToClipboard : copyToClipboard;
+        const success = await copyCarStep(progress, index, () => write(item.content), setProgress);
+        if (!success) alert("복사 실패");
     };
 
     const getThemeColor = () => {
@@ -163,10 +165,12 @@ export default function CheckPage() {
                             {regions.map((r) => (
                                 <button
                                     key={r}
+                                    disabled={copying}
                                     onClick={() => {
                                         setRegion(r);
                                         setIsVip(false);
-                                        setStep(0);
+                                        setFastSecurity(false);
+                                        setProgress(initialProgress);
                                     }}
                                     className={`px-4 py-1.5 rounded-xl font-bold transition-all ${
                                         region === r
@@ -188,19 +192,24 @@ export default function CheckPage() {
 
                     <div className="flex text-sm bg-gray-200 p-1 rounded-xl">
                         <button
+                            disabled={copying}
                             onClick={() => {
                                 setProductMode("입국");
                                 setIsVip(false);
-                                setStep(0);
+                                setFastSecurity(false);
+                                setProgress(initialProgress);
                             }}
                             className={`px-4 py-1.5 rounded-xl font-bold transition-all ${productMode === "입국" ? "bg-blue-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
                         >
                             입국
                         </button>
                         <button
+                            disabled={copying}
                             onClick={() => {
                                 setProductMode("출국");
-                                setStep(0);
+                                setIsVip(false);
+                                setFastSecurity(false);
+                                setProgress(initialProgress);
                             }}
                             className={`px-4 py-1.5 rounded-xl font-bold transition-all ${productMode === "출국" ? "bg-purple-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700"}`}
                         >
@@ -227,7 +236,7 @@ export default function CheckPage() {
                         />
                         <button
                             onClick={handleAnalyze}
-                            disabled={loading}
+                            disabled={loading || copying}
                             className={`w-full h-16 text-white rounded-2xl font-bold text-lg transition-all shadow-lg ${
                                 theme === "blue"
                                     ? "bg-blue-600 hover:bg-blue-700 shadow-blue-100"
@@ -273,25 +282,24 @@ export default function CheckPage() {
                                                 : "bg-amber-600 shadow-amber-100"
                                     }`}
                                 >
-                                    <div className="h-10 flex justify-between items-center mb-6">
+                                    <div className="min-h-10 flex flex-wrap gap-2 justify-between items-center mb-6">
                                         <p className="pl-1 text-2xl font-bold">
                                             {region} {productMode}{" "}
                                             {productMode === "입국" || productMode === "출국"
                                                 ? "패스트트랙"
                                                 : "차량"}
                                         </p>
-                                        {productMode === "입국" &&
-                                            (region === "호치민" ||
-                                                region === "하노이" ||
-                                                region === "다낭") && (
+                                        {(securityOption || vipOption) && (
                                                 <label className="group flex items-center gap-3 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl cursor-pointer transition-all active:scale-95 shadow-lg backdrop-blur-sm">
                                                     <div className="relative flex items-center justify-center">
                                                         <input
                                                             type="checkbox"
-                                                            checked={isVip}
+                                                            disabled={copying}
+                                                            checked={checked}
                                                             onChange={(e) => {
-                                                                setIsVip(e.target.checked);
-                                                                setStep(0);
+                                                                if (securityOption) setFastSecurity(e.target.checked);
+                                                                else setIsVip(e.target.checked);
+                                                                setProgress(initialProgress);
                                                             }}
                                                             className="peer appearance-none w-6 h-6 border-2 border-white/30 rounded-lg bg-transparent checked:bg-yellow-400 checked:border-yellow-400 transition-all cursor-pointer"
                                                         />
@@ -309,9 +317,9 @@ export default function CheckPage() {
                                                         </svg>
                                                     </div>
                                                     <span
-                                                        className={`text-lg font-black tracking-tight transition-colors ${isVip ? "text-yellow-400" : "text-white"}`}
+                                                        className={`text-lg font-black tracking-tight transition-colors ${checked ? "text-yellow-400" : "text-white"}`}
                                                     >
-                                                        VIP
+                                                        {securityOption ? "빠른 보안검색 포함" : "VIP"}
                                                     </span>
                                                 </label>
                                             )}
@@ -468,6 +476,8 @@ export default function CheckPage() {
                                             {sections.map((section, idx) => (
                                                 <div key={idx} className="relative">
                                                     <button
+                                                        disabled={copying}
+                                                        aria-busy={progress.pending === idx}
                                                         onClick={() => handleAction(idx)}
                                                         className={`w-full p-4 rounded-2xl border-2 transition-all flex justify-between items-center ${
                                                             step === idx
@@ -522,20 +532,22 @@ export default function CheckPage() {
                                                                     width={48}
                                                                     height={48}
                                                                     className="w-10 h-10 rounded-lg object-cover border border-gray-200"
-                                                                    alt="guide"
+                                                                    alt={section.title}
+                                                                    unoptimized
                                                                 />
                                                             )}
                                                         </div>
                                                         <div
-                                                            className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${step > idx ? "bg-green-100 text-green-600" : "bg-gray-100 text-gray-400"}`}
+                                                            className={`${progress.pending === idx ? "px-2 whitespace-nowrap" : "w-8"} h-8 rounded-full flex items-center justify-center font-bold text-xs ${progress.completed.has(idx) ? "bg-green-100 text-green-600" : "bg-gray-100 text-gray-400"}`}
                                                         >
-                                                            {step > idx ? "✓" : idx + 1}
+                                                            {progress.pending === idx ? "복사 중" : progress.completed.has(idx) ? "✓" : idx + 1}
                                                         </div>
                                                     </button>
                                                 </div>
                                             ))}
                                         </div>
                                         <button
+                                            disabled={copying}
                                             onClick={copyForSheet}
                                             className={`w-full py-5 text-white rounded-2xl font-black text-lg shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
                                                 theme === "blue"
